@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -31,14 +31,18 @@ jobs:
       - name: Install JS dependencies
         run: npm ci
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      # compileSdk 37 / build-tools：runner 自带未必有 37，显式安装并接受许可。
+      # ubuntu-latest 已预装完整 Android SDK（ANDROID_HOME=/usr/local/lib/android/sdk）。
+      # 不再用 android-actions/setup-android@v3：该 action 在 Node 24 runner 上会因
+      # 预装 sdkmanager 版本校验冲突而快速失败（community discussion #175460）。
+      # compileSdk 37 / build-tools runner 自带未必有，用预装的 sdkmanager 显式安装并接受许可。
       - name: Install Android platform 37
         run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          yes | sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          cat android/local.properties
 
       - name: Build web assets and sync to native
         run: |
