@@ -186,3 +186,5 @@ npm run cap:sync     # 重建 app.js + 同步 www + cap sync android
 - APP 完全离线：所有计算和解读在本地完成，不联网、不外发数据。
 - `www/` 与 `android/app/src/main/assets/public/` 是生成物，已加入 `.gitignore`，无需提交。
 - debug 包可直接安装调试；若要上架应用商店，需要另配 release 签名密钥，那是后续步骤。
+
+- **CI 踩坑记录（2026-12，已解决）**：`android-actions/setup-android@v3` 在 2026-09 后默认安装 Google 已从 SDK 仓库移除的废弃包 `tools`，会以 `Failed to find package 'tools'` 失败；改用 runner 预装 SDK 后，也不要硬编码 `cmdline-tools/latest/bin`（实际是 `16.0` 等版本目录）。当前 workflow 用 `find` 探测真实 sdkmanager 路径、只接受许可，platform/build-tools 交给 AGP 按 `variables.gradle` 自动下载——run#3 已验证可产出 APK（app-debug.apk，约 33 MB，含 AndroidManifest/classes.dex/resources.arsc）。
