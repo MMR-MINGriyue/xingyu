@@ -1,0 +1,22 @@
+{
+  "name": "xingyu-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "sync:www": "node sync-www.mjs",
+    "cap:sync": "node sync-www.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0"
+  }
+}

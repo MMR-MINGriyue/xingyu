@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#1A2E58"/>
+      <stop offset="1" stop-color="#0B1730"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#g)"/>
+  <!-- 星点 -->
+  <g fill="#DCE6F5" opacity=".75">
+    <circle cx="96" cy="110" r="3"/><circle cx="150" cy="72" r="2"/><circle cx="410" cy="96" r="3"/>
+    <circle cx="452" cy="160" r="2"/><circle cx="72" cy="220" r="2"/><circle cx="440" cy="330" r="2"/>
+    <circle cx="110" cy="400" r="2.5"/><circle cx="392" cy="440" r="2"/>
+  </g>
+  <!-- 八芒星主体 -->
+  <g stroke="#DCE6F5" stroke-width="7" fill="none" stroke-linecap="round" opacity=".95">
+    <circle cx="256" cy="252" r="132"/>
+    <path d="M256 120 L256 384 M124 252 L388 252 M162 158 L350 346 M350 158 L162 346"/>
+  </g>
+  <circle cx="256" cy="252" r="46" fill="#DCE6F5"/>
+  <circle cx="256" cy="252" r="26" fill="#0B1730"/>
+  <text x="256" y="474" text-anchor="middle" font-family="Georgia,'Songti SC',serif" font-size="46" letter-spacing="14" fill="#DCE6F5">星谕</text>
+</svg>

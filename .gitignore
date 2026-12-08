@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+
+# archify 草稿缓存（体积大，非运行必需）
+.archify/
+
+# 牌面原始大图快照（AI 生成原图，仅用于精修回溯；打包用根目录的压缩 WebP）
+cards/original/
+cards/original-v2/
+
+# 生成物：CI / 本地 sync 都会现场重建
+www/
+android/app/src/main/assets/public/
+
+# Gradle / Android 构建产物与本地配置
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+.gradle/
+
+# APK 产物（走 Actions Artifacts 分发，不进仓库）
+*.apk
+
+# 系统
+.DS_Store
+Thumbs.db

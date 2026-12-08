@@ -1,0 +1,401 @@
+{
+ "version": "xingyu-faces-v3-court-rank",
+ "count": 79,
+ "cards": {
+  "back": {
+   "file": "cards/back.webp",
+   "source": "00-back-clean.png",
+   "bytes": 155750
+  },
+  "major.00": {
+   "file": "cards/major.00.webp",
+   "source": "01-fool-v2-clean.png",
+   "bytes": 282442
+  },
+  "major.01": {
+   "file": "cards/major.01.webp",
+   "source": "04-magician-clean.png",
+   "bytes": 309034
+  },
+  "major.02": {
+   "file": "cards/major.02.webp",
+   "source": "05-high-priestess-clean.png",
+   "bytes": 246202
+  },
+  "major.03": {
+   "file": "cards/major.03.webp",
+   "source": "06-empress-clean.png",
+   "bytes": 310494
+  },
+  "major.04": {
+   "file": "cards/major.04.webp",
+   "source": "07-emperor-clean.png",
+   "bytes": 309654
+  },
+  "major.05": {
+   "file": "cards/major.05.webp",
+   "source": "08-hierophant-clean.png",
+   "bytes": 337180
+  },
+  "major.06": {
+   "file": "cards/major.06.webp",
+   "source": "09-lovers-clean.png",
+   "bytes": 351840
+  },
+  "major.07": {
+   "file": "cards/major.07.webp",
+   "source": "10-chariot-clean.png",
+   "bytes": 346644
+  },
+  "major.08": {
+   "file": "cards/major.08.webp",
+   "source": "11-strength-clean.png",
+   "bytes": 295096
+  },
+  "major.09": {
+   "file": "cards/major.09.webp",
+   "source": "12-hermit-clean.png",
+   "bytes": 246672
+  },
+  "major.10": {
+   "file": "cards/major.10.webp",
+   "source": "13-wheel-of-fortune-clean.png",
+   "bytes": 308252
+  },
+  "major.11": {
+   "file": "cards/major.11.webp",
+   "source": "14-justice-clean.png",
+   "bytes": 282696
+  },
+  "major.12": {
+   "file": "cards/major.12.webp",
+   "source": "15-hanged-man-clean.png",
+   "bytes": 258848
+  },
+  "major.13": {
+   "file": "cards/major.13.webp",
+   "source": "16-death-clean.png",
+   "bytes": 351238
+  },
+  "major.14": {
+   "file": "cards/major.14.webp",
+   "source": "17-temperance-clean.png",
+   "bytes": 354330
+  },
+  "major.15": {
+   "file": "cards/major.15.webp",
+   "source": "18-devil-clean.png",
+   "bytes": 276366
+  },
+  "major.16": {
+   "file": "cards/major.16.webp",
+   "source": "19-tower-clean.png",
+   "bytes": 274952
+  },
+  "major.17": {
+   "file": "cards/major.17.webp",
+   "source": "20-star-clean.png",
+   "bytes": 329820
+  },
+  "major.18": {
+   "file": "cards/major.18.webp",
+   "source": "21-moon-clean.png",
+   "bytes": 303184
+  },
+  "major.19": {
+   "file": "cards/major.19.webp",
+   "source": "22-sun-clean.png",
+   "bytes": 389802
+  },
+  "major.20": {
+   "file": "cards/major.20.webp",
+   "source": "23-judgement-clean.png",
+   "bytes": 349652
+  },
+  "major.21": {
+   "file": "cards/major.21.webp",
+   "source": "24-world-clean.png",
+   "bytes": 325920
+  },
+  "wands.01": {
+   "file": "cards/wands.01.webp",
+   "source": "minor-wands-ace-clean.png",
+   "bytes": 399850
+  },
+  "wands.02": {
+   "file": "cards/wands.02.webp",
+   "source": "minor-wands-02-clean.png",
+   "bytes": 373406
+  },
+  "wands.03": {
+   "file": "cards/wands.03.webp",
+   "source": "minor-wands-03-clean.png",
+   "bytes": 298188
+  },
+  "wands.04": {
+   "file": "cards/wands.04.webp",
+   "source": "minor-wands-04-clean.png",
+   "bytes": 421640
+  },
+  "wands.05": {
+   "file": "cards/wands.05.webp",
+   "source": "minor-wands-05-clean.png",
+   "bytes": 431916
+  },
+  "wands.06": {
+   "file": "cards/wands.06.webp",
+   "source": "minor-wands-06-clean.png",
+   "bytes": 333344
+  },
+  "wands.07": {
+   "file": "cards/wands.07.webp",
+   "source": "minor-wands-07-clean.png",
+   "bytes": 325950
+  },
+  "wands.08": {
+   "file": "cards/wands.08.webp",
+   "source": "minor-wands-08-clean.png",
+   "bytes": 325984
+  },
+  "wands.09": {
+   "file": "cards/wands.09.webp",
+   "source": "minor-wands-09-clean.png",
+   "bytes": 422890
+  },
+  "wands.10": {
+   "file": "cards/wands.10.webp",
+   "source": "minor-wands-10-clean.png",
+   "bytes": 507228
+  },
+  "wands.page": {
+   "file": "cards/wands.page.webp",
+   "source": "minor-wands-page-clean.png",
+   "bytes": 292030
+  },
+  "wands.knight": {
+   "file": "cards/wands.knight.webp",
+   "source": "minor-wands-knight-clean.png",
+   "bytes": 298172
+  },
+  "wands.queen": {
+   "file": "cards/wands.queen.webp",
+   "source": "minor-wands-queen-clean.png",
+   "bytes": 327910
+  },
+  "wands.king": {
+   "file": "cards/wands.king.webp",
+   "source": "minor-wands-king-clean.png",
+   "bytes": 397118
+  },
+  "cups.01": {
+   "file": "cards/cups.01.webp",
+   "source": "minor-cups-ace-clean.png",
+   "bytes": 379646
+  },
+  "cups.02": {
+   "file": "cards/cups.02.webp",
+   "source": "minor-cups-02-clean.png",
+   "bytes": 382628
+  },
+  "cups.03": {
+   "file": "cards/cups.03.webp",
+   "source": "minor-cups-03-clean.png",
+   "bytes": 482898
+  },
+  "cups.04": {
+   "file": "cards/cups.04.webp",
+   "source": "minor-cups-04-clean.png",
+   "bytes": 400496
+  },
+  "cups.05": {
+   "file": "cards/cups.05.webp",
+   "source": "minor-cups-05-clean.png",
+   "bytes": 327472
+  },
+  "cups.06": {
+   "file": "cards/cups.06.webp",
+   "source": "minor-cups-06-clean.png",
+   "bytes": 482050
+  },
+  "cups.07": {
+   "file": "cards/cups.07.webp",
+   "source": "minor-cups-07-clean.png",
+   "bytes": 378400
+  },
+  "cups.08": {
+   "file": "cards/cups.08.webp",
+   "source": "minor-cups-08-clean.png",
+   "bytes": 414550
+  },
+  "cups.09": {
+   "file": "cards/cups.09.webp",
+   "source": "minor-cups-09-clean.png",
+   "bytes": 451196
+  },
+  "cups.10": {
+   "file": "cards/cups.10.webp",
+   "source": "minor-cups-10-clean.png",
+   "bytes": 503700
+  },
+  "cups.page": {
+   "file": "cards/cups.page.webp",
+   "source": "minor-cups-page-clean.png",
+   "bytes": 394380
+  },
+  "cups.knight": {
+   "file": "cards/cups.knight.webp",
+   "source": "minor-cups-knight-clean.png",
+   "bytes": 425588
+  },
+  "cups.queen": {
+   "file": "cards/cups.queen.webp",
+   "source": "minor-cups-queen-clean.png",
+   "bytes": 439728
+  },
+  "cups.king": {
+   "file": "cards/cups.king.webp",
+   "source": "minor-cups-king-clean.png",
+   "bytes": 378972
+  },
+  "swords.01": {
+   "file": "cards/swords.01.webp",
+   "source": "minor-swords-ace-clean.png",
+   "bytes": 393880
+  },
+  "swords.02": {
+   "file": "cards/swords.02.webp",
+   "source": "minor-swords-02-clean.png",
+   "bytes": 405976
+  },
+  "swords.03": {
+   "file": "cards/swords.03.webp",
+   "source": "minor-swords-03-clean.png",
+   "bytes": 348568
+  },
+  "swords.04": {
+   "file": "cards/swords.04.webp",
+   "source": "minor-swords-04-clean.png",
+   "bytes": 306170
+  },
+  "swords.05": {
+   "file": "cards/swords.05.webp",
+   "source": "minor-swords-05-clean.png",
+   "bytes": 377798
+  },
+  "swords.06": {
+   "file": "cards/swords.06.webp",
+   "source": "minor-swords-06-clean.png",
+   "bytes": 262688
+  },
+  "swords.07": {
+   "file": "cards/swords.07.webp",
+   "source": "minor-swords-07-clean.png",
+   "bytes": 262000
+  },
+  "swords.08": {
+   "file": "cards/swords.08.webp",
+   "source": "minor-swords-08-clean.png",
+   "bytes": 368104
+  },
+  "swords.09": {
+   "file": "cards/swords.09.webp",
+   "source": "minor-swords-09-clean.png",
+   "bytes": 288768
+  },
+  "swords.10": {
+   "file": "cards/swords.10.webp",
+   "source": "minor-swords-10-clean.png",
+   "bytes": 342124
+  },
+  "swords.page": {
+   "file": "cards/swords.page.webp",
+   "source": "minor-swords-page-clean.png",
+   "bytes": 439300
+  },
+  "swords.knight": {
+   "file": "cards/swords.knight.webp",
+   "source": "minor-swords-knight-clean.png",
+   "bytes": 378534
+  },
+  "swords.queen": {
+   "file": "cards/swords.queen.webp",
+   "source": "minor-swords-queen-clean.png",
+   "bytes": 239538
+  },
+  "swords.king": {
+   "file": "cards/swords.king.webp",
+   "source": "minor-swords-king-clean.png",
+   "bytes": 364116
+  },
+  "pentacles.01": {
+   "file": "cards/pentacles.01.webp",
+   "source": "minor-pentacles-ace-clean.png",
+   "bytes": 312520
+  },
+  "pentacles.02": {
+   "file": "cards/pentacles.02.webp",
+   "source": "minor-pentacles-02-clean.png",
+   "bytes": 368748
+  },
+  "pentacles.03": {
+   "file": "cards/pentacles.03.webp",
+   "source": "minor-pentacles-03-clean.png",
+   "bytes": 432412
+  },
+  "pentacles.04": {
+   "file": "cards/pentacles.04.webp",
+   "source": "minor-pentacles-04-clean.png",
+   "bytes": 432082
+  },
+  "pentacles.05": {
+   "file": "cards/pentacles.05.webp",
+   "source": "minor-pentacles-05-clean.png",
+   "bytes": 427926
+  },
+  "pentacles.06": {
+   "file": "cards/pentacles.06.webp",
+   "source": "minor-pentacles-06-clean.png",
+   "bytes": 378750
+  },
+  "pentacles.07": {
+   "file": "cards/pentacles.07.webp",
+   "source": "minor-pentacles-07-clean.png",
+   "bytes": 407330
+  },
+  "pentacles.08": {
+   "file": "cards/pentacles.08.webp",
+   "source": "minor-pentacles-08-clean.png",
+   "bytes": 419836
+  },
+  "pentacles.09": {
+   "file": "cards/pentacles.09.webp",
+   "source": "minor-pentacles-09-clean.png",
+   "bytes": 463440
+  },
+  "pentacles.10": {
+   "file": "cards/pentacles.10.webp",
+   "source": "minor-pentacles-10-clean.png",
+   "bytes": 471642
+  },
+  "pentacles.page": {
+   "file": "cards/pentacles.page.webp",
+   "source": "minor-pentacles-page-clean.png",
+   "bytes": 406388
+  },
+  "pentacles.knight": {
+   "file": "cards/pentacles.knight.webp",
+   "source": "minor-pentacles-knight-clean.png",
+   "bytes": 421232
+  },
+  "pentacles.queen": {
+   "file": "cards/pentacles.queen.webp",
+   "source": "minor-pentacles-queen-clean.png",
+   "bytes": 506932
+  },
+  "pentacles.king": {
+   "file": "cards/pentacles.king.webp",
+   "source": "minor-pentacles-king-clean.png",
+   "bytes": 411878
+  }
+ }
+}

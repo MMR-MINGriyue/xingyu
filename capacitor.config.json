@@ -1,0 +1,12 @@
+{
+  "appId": "com.xingyu.staroracle",
+  "appName": "星谕",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
