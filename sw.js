@@ -1,5 +1,5 @@
 /* 星谕 Service Worker —— 全站预缓存，离线可用。version 变化时清旧缓存。 */
-const CACHE = 'xingyu-v2-d3c5faead0';
+const CACHE = 'xingyu-v2-a82d1e0672';
 const ASSETS = [
   './',
   './index.html',

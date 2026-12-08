@@ -139,8 +139,26 @@ export const UI = `
 .pwa-card-slot .cap b{display:block;color:#EAF1FB;font-size:12px;font-weight:500}
 .pwa-card-slot .cap b.masked{color:#7A8EAC;font-weight:400;letter-spacing:.1em}
 .pwa-card-slot .cap span{display:block;margin:2px 0 0}
-.pwa-card-slot.flip .gx-card-face{animation:pwaFlip .5s ease both}
-@keyframes pwaFlip{0%{transform:rotateY(0)}100%{transform:rotateY(0)}}
+/* ── 星尘翻牌仪式（占卜流程 A 方向）：双面 3D 真翻转 + 光环 + 鎏金描边 ── */
+.pwa-card-slot.ceremony{perspective:900px}
+.pwa-card-slot.ceremony .gx-flipper{position:relative;width:104px;height:156px;
+  transform-style:preserve-3d;transition:transform .62s cubic-bezier(.2,.7,.25,1)}
+.pwa-card-slot.ceremony .gx-flipper.up{transform:rotateY(180deg)}
+.pwa-card-slot.ceremony .gx-fp-face{position:absolute;inset:0;overflow:hidden;
+  border-radius:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.pwa-card-slot.ceremony .gx-fp-back::after{content:'';position:absolute;inset:0;
+  background:conic-gradient(from 0deg,transparent,rgba(216,178,122,.32),transparent 42%);
+  animation:gxHalo 3.4s linear infinite;pointer-events:none}
+.pwa-card-slot.ceremony .gx-fp-front{transform:rotateY(180deg);
+  box-shadow:0 6px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,178,122,.55),0 0 18px rgba(216,178,122,.2)}
+.pwa-card-slot.ceremony .gx-fp-front img.rev{transform:rotate(180deg)}
+.pwa-cross .pwa-card-slot.ceremony .gx-flipper{width:100%;height:auto;aspect-ratio:2/3}
+@keyframes gxHalo{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pwa-card-slot.ceremony .gx-flipper{transition:none}
+  .pwa-card-slot.ceremony .gx-fp-back::after{animation:none}
+}
 
 /* 十字阵型（手机版：4 列自适应，永不横向溢出）
    传统布局：1 现状居中 / 2 挑战横跨其上 / 3 根基在下 / 4 过去在左 / 5 可能在 上 / 6 近前在右 / 7-10 权杖柱在右 */

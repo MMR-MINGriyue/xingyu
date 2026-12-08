@@ -142,6 +142,7 @@ export default function DivineTab({ settings, saveEntry, go }) {
           chart.data.positions.map((p, i) => h(CardSlot, {
             key: p.index, cardId: p.cardId, reversed: p.orientation === 'reversed',
             faceUp: i < revealed, position: p.name, keywords: p.keywords,
+            ceremony: true,
           })),
         ),
         step === 'reveal'

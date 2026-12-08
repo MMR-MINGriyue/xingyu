@@ -43,10 +43,46 @@ export function streakOf(history) {
 
 /* ───────────────────────── 牌面组件 ───────────────────────── */
 /* 牌背状态绝不显示牌名（否则翻牌仪式等于剧透）；位置名不是秘密，始终显示 */
-export function CardSlot({ cardId, reversed, faceUp, position, keywords, onClick }) {
+export function CardSlot({ cardId, reversed, faceUp, position, keywords, onClick, ceremony }) {
   const cls = 'pwa-card-slot'
     + (reversed && faceUp ? ' rev' : '')
-    + (onClick ? ' tap' : '');
+    + (onClick ? ' tap' : '')
+    + (ceremony ? ' ceremony' : '');
+  const cap = h('div', { className: 'cap' },
+    position ? h('i', null, position) : null,
+    faceUp
+      ? h('b', null, cardTitle(cardId) + (reversed ? '（逆位）' : ''))
+      : h('b', { className: 'masked' }, '未翻开'),
+    faceUp && keywords && keywords.length
+      ? h('span', null, keywords.slice(0, 2).join(' · '))
+      : null,
+  );
+  /* 占卜流程：双面 3D 结构。faceUp 切换时由 CSS transition 真实翻转，
+     牌背常驻星尘光环，翻开瞬间牌面鎏金描边+光晕。其它 tab 不传 ceremony，行为不变。 */
+  if (ceremony) {
+    return h('div', { className: cls, onClick: onClick || undefined },
+      h('div', { className: 'gx-flipper' + (faceUp ? ' up' : '') },
+        h('div', { className: 'gx-fp-face gx-fp-back' },
+          h('img', { src: faceUrl('back'), className: 'gx-face-img', alt: '' }),
+        ),
+        /* 未翻开时正面整块 aria-hidden + 空 alt，避免无障碍树剧透牌名 */
+        h('div', { className: 'gx-fp-face gx-fp-front', 'aria-hidden': faceUp ? undefined : true },
+          h('img', {
+            src: faceUrl(cardId),
+            className: 'gx-face-img' + (reversed ? ' rev' : ''),
+            alt: faceUp ? cardTitle(cardId) : '',
+            onError: (e) => {
+              e.currentTarget.style.display = 'none';
+              e.currentTarget.parentNode.appendChild(
+                tarotFaceSvg(h, { cardId, orientation: reversed ? 'reversed' : 'upright' }),
+              );
+            },
+          }),
+        ),
+      ),
+      cap,
+    );
+  }
   return h('div', { className: cls, onClick: onClick || undefined },
     faceUp
       ? h('div', { className: 'gx-card-face' },
@@ -63,14 +99,6 @@ export function CardSlot({ cardId, reversed, faceUp, position, keywords, onClick
           }))
       : h('div', { className: 'gx-card-face' },
           h('img', { src: faceUrl('back'), className: 'gx-face-img' })),
-    h('div', { className: 'cap' },
-      position ? h('i', null, position) : null,
-      faceUp
-        ? h('b', null, cardTitle(cardId) + (reversed ? '（逆位）' : ''))
-        : h('b', { className: 'masked' }, '未翻开'),
-      faceUp && keywords && keywords.length
-        ? h('span', null, keywords.slice(0, 2).join(' · '))
-        : null,
-    ),
+    cap,
   );
 }
