@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>星谕 · 五页排版布局三方向</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#070F20;color:#EAF1FB;font-family:Georgia,"Songti SC",serif;padding:18px 20px 40px}
+.wrap{max-width:1280px;margin:0 auto}
+h0{display:block;font-size:23px;letter-spacing:.12em;margin:0 0 4px}
+.lead{color:#9FB2D0;font-size:12.5px;line-height:1.7;margin:0 0 16px}
+.legend{display:grid;grid-template-columns:70px repeat(3,1fr);gap:12px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:#070F20;padding:8px 0}
+.legend div{font-size:14px;color:#DCE6F5;letter-spacing:.1em;padding:8px 12px;border:1px solid #2A4470;border-radius:8px;background:#122145}
+.grid{display:grid;grid-template-columns:70px repeat(3,1fr);gap:12px;align-items:start}
+.rlab{font-size:15px;color:#E8C979;letter-spacing:.14em;padding:16px 0;border-top:1px solid #2A4470}
+.phone{border:1px solid #2A4470;border-radius:14px;background:#0B1730;padding:14px 14px 18px;min-height:520px;overflow:hidden}
+img{display:block;object-fit:cover;border-radius:6px}
+.btn{border:1px solid #5B82B8;background:transparent;color:#DCE6F5;font:inherit;font-size:12px;border-radius:8px;padding:8px 12px;cursor:default;width:100%;margin-top:8px}
+.btn.primary{background:#DCE6F5;color:#0B1730}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.hd h1,.ed{margin:0;font-size:17px;letter-spacing:.12em;font-weight:500}
+.pill,.stat span,.chips span,.chips2 span,.chips3 span{font-size:10px;color:#9FB2D0;border:1px solid #2A4470;border-radius:999px;padding:2px 8px}
+.pill{color:#E8C979;border-color:#5B5030}
+.sub,.foot{font-size:10.5px;color:#7A8EAC;margin:3px 0 12px}
+.card{border:1px solid #2A4470;border-radius:10px;background:#122145;padding:12px;margin:0 0 10px}
+.card.dark{background:#0A1428}
+.ct{font-size:12px;color:#DCE6F5;letter-spacing:.1em;margin:0 0 9px}
+.cw{display:flex;justify-content:center;margin:4px 0 8px}
+.big{width:132px;height:198px}
+.cap{text-align:center;font-size:11px;color:#9FB2D0;margin-bottom:8px}
+.chips,.chips2,.chips3{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.chips .on,.chips2 span:first-child,.chips3 .on{border-color:#6E9BD8;color:#EAF1FB;background:rgba(110,155,216,.16)}
+.items .it{position:relative;padding:7px 8px 7px 24px;border-bottom:1px dashed #20365B}
+.items .n{position:absolute;left:2px;top:8px;font-size:9px;color:#E8C979}
+.items .t{font-size:11.5px;color:#EAF1FB;margin-bottom:2px}
+.items .x{font-size:10.5px;color:#9FB2D0;line-height:1.6}
+.items .b{font-size:9px;color:#7A8EAC;font-family:monospace;margin-top:3px}
+.more{font-size:10px;color:#7A8EAC;text-align:center;margin-top:8px}
+.spread,.tri,.edgrid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;justify-items:center}
+.spread img,.tri img,.edgrid3 img{width:100%;aspect-ratio:2/3}
+.field{margin-bottom:8px}.field label{font-size:10.5px;color:#9FB2D0;display:block;margin-bottom:4px}
+.ta{border:1px solid #2A4470;border-radius:7px;background:#0B1730;color:#9FB2D0;font-size:10.5px;padding:7px;min-height:34px}
+.mini{text-align:center}.mini img,.m2 img,.m3 img,.m4 img{width:100%;aspect-ratio:2/3}
+.mini b,.m2 b,.m3 b{display:block;font-size:10px;color:#EAF1FB;margin-top:3px;font-weight:400}
+.mini span{display:block;font-size:9px;color:#7A8EAC}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.rec{display:flex;justify-content:space-between;align-items:center;border:1px solid #20365B;border-radius:9px;background:#122145;padding:9px;margin-bottom:7px}
+.rec b{display:block;font-size:12px;color:#EAF1FB;font-weight:400}
+.rec span{display:block;font-size:9.5px;color:#7A8EAC;font-family:monospace;margin-top:3px}
+.rec em{font-size:9px;color:#9FB2D0;border:1px solid #2A4470;border-radius:999px;padding:2px 7px;font-style:normal}
+.row{display:flex;gap:7px}.row .btn{margin-top:8px}
+.kit{display:flex;gap:10px;align-items:center}.kit .thumb{width:64px;height:96px}.kit b{font-size:12px}.kit p{font-size:10px;color:#9FB2D0;margin:4px 0 0}
+.sw{display:flex;gap:8px;align-items:center;font-size:11.5px;color:#EAF1FB;padding:3px 0}
+.sw input{width:14px;height:14px;accent-color:#6E9BD8}
+.kv{display:flex;justify-content:space-between;font-size:10.5px;padding:4px 0;border-bottom:1px dashed #20365B}.kv span{color:#9FB2D0}.kv b{font-weight:400}
+/* B */
+.top{display:flex;justify-content:space-between;font-size:11px;color:#9FB2D0;letter-spacing:.1em;margin-bottom:10px}
+.top span:last-child{color:#E8C979}
+.table{position:relative;border:1px solid #2A4470;border-radius:16px;background:radial-gradient(circle at 50% 30%,rgba(232,201,121,.16),transparent 60%),linear-gradient(160deg,#101F3D,#0A1428);padding:18px 12px 12px;text-align:center;overflow:hidden}
+.table .hero{width:150px;height:225px;margin:0 auto;position:relative;z-index:2;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.halo{position:absolute;left:50%;top:52%;width:210px;height:210px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(232,201,121,.3);box-shadow:0 0 40px rgba(232,201,121,.12),inset 0 0 30px rgba(232,201,121,.09)}
+.tcap{position:relative;z-index:2;margin-top:10px}.tcap b{display:block;font-size:15px;letter-spacing:.12em}.tcap span{display:block;font-size:9px;color:#9FB2D0;font-family:monospace;letter-spacing:.08em;margin-top:3px}
+.chips2{justify-content:center;margin:10px 0}
+.sheet{border-top:1px solid #2A4470;padding-top:10px;margin-top:10px}
+.sh{display:flex;justify-content:space-between;font-size:12px;color:#E8C979;letter-spacing:.14em;margin-bottom:8px}.sh span{font-size:10px;color:#7A8EAC}
+.sheet-items .it{padding:6px 0 6px 12px;border:0;border-left:2px solid #5B5030;margin-bottom:7px;background:linear-gradient(90deg,rgba(232,201,121,.07),transparent)}
+.sheet-items .t{font-size:11px;color:#EAF1FB}.sheet-items .x{font-size:10px;color:#9FB2D0;line-height:1.55}.sheet-items .b{font-size:8.5px;color:#7A8EAC}
+.t2{padding:14px 10px 10px}.t2 .tri img{border-radius:4px}
+.t3 .hero{width:110px;height:165px}
+.rec2{display:flex;gap:9px;align-items:center;border:1px solid #20365B;border-radius:10px;background:#101F3D;padding:7px;margin-bottom:7px}
+.thumb2{width:40px;height:60px;border-radius:4px}.rec2 b{display:block;font-size:11.5px;font-weight:400}.rec2 span{display:block;font-size:9px;color:#7A8EAC;font-family:monospace;margin-top:3px}
+/* C */
+.stat{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #E8C979;border-bottom:1px solid #2A4470;padding:6px 0;margin-bottom:12px}
+.stat span{text-align:center;font-size:9.5px;letter-spacing:.12em;border:0;color:#9FB2D0}
+.ed{font-size:26px;letter-spacing:.2em}.ed small{display:block;font-size:9px;letter-spacing:.22em;color:#7A8EAC;text-transform:uppercase;margin-top:4px;font-weight:400}
+.edhero{display:grid;grid-template-columns:120px 1fr;gap:12px;border:1px solid #2A4470;padding:12px;margin:12px 0;background:#101F3D}
+.edcard{width:120px;height:180px}
+.ov{font-size:9px;color:#E8C979;letter-spacing:.18em}
+.edmeta h2{font-size:19px;margin:6px 0 3px;letter-spacing:.1em}.edmeta p{font-size:10.5px;color:#9FB2D0;margin:0}
+.edmeta .line{height:1px;background:#2A4470;margin:10px 0}.edmeta .note{line-height:1.65;font-size:10px}
+.edsec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #2A4470;padding:6px 0;margin:10px 0}
+.edsec span{font-size:12px;letter-spacing:.16em;color:#E8C979}.edsec em{font-size:19px;color:#5B82B8;font-style:normal;font-family:monospace}
+.edgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.mi{position:relative;border:1px solid #20365B;background:#101F3D;padding:7px 7px 7px 20px;min-height:60px}
+.mi i{position:absolute;left:4px;top:7px;font-size:9px;color:#E8C979;font-style:normal;font-family:monospace}
+.mi b{display:block;font-size:10.5px;font-weight:400;color:#EAF1FB}.mi p{font-size:9.5px;color:#9FB2D0;line-height:1.5;margin:3px 0 0}
+.chips3{justify-content:center;margin:12px 0}
+.edgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.grid4c{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.m3{position:relative}.m3 i{position:absolute;right:3px;top:3px;font-size:8px;color:#E8C979;font-style:normal;font-family:monospace}
+.rec3{display:flex;align-items:center;gap:10px;border-bottom:1px solid #20365B;padding:10px 2px}
+.rec3 i{font-size:18px;color:#5B82B8;font-style:normal;font-family:monospace}
+.rec3 div{flex:1}.rec3 b{display:block;font-size:12px;font-weight:400}.rec3 span{display:block;font-size:9.5px;color:#7A8EAC;font-family:monospace;margin-top:3px}
+.rec3 em{font-size:13px;color:#E8C979;font-style:normal}
+.edset{display:flex;gap:10px;border-bottom:1px solid #20365B;padding:11px 2px}
+.edset>i{font-size:18px;color:#5B82B8;font-style:normal;font-family:monospace}
+.edset b{font-size:12px;font-weight:400}.edset p{font-size:10.5px;color:#9FB2D0;margin:4px 0 0;line-height:1.6}
+.thumb3{width:60px;height:90px;margin-top:8px}
+</style></head><body><div class="wrap"><h0>星谕 · 五页排版布局三方向</h0><p class="lead">同一星夜鎏金主题、同一套内容，仅改变信息组织方式。A=单列卡片流（现状精修）· B=沉浸牌桌（牌面为主角）· C=杂志分栏（信息密度优先）。</p><div class="legend"><div>页面</div><div>A · 经典卡片流</div><div>B · 沉浸牌桌</div><div>C · 杂志分栏</div></div><div class="grid"><div class="rlab">今日</div><div class="phone"><div class="hd"><h1>今日</h1><span class="pill">连续 3 天</span></div>
+<div class="sub">2026-12-08 · 每天一张牌</div>
+<div class="card"><div class="ct">今日之牌</div>
+<div class="cw"><img class="big" src="cards/major.17.webp" alt=""></div><div class="cap">星星 · 正位 · 水元素</div>
+<button class="btn primary">存入记录</button></div>
+<div class="card"><div class="ct">解读 · 9 条</div><div class="items"><div class="it"><div class="n">01</div><div class="t">四柱结构</div><div class="x">牌面给出的不是一个结论，而是一组值得留意的张力。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">02</div><div class="t">元素分布</div><div class="x">水元素占据主导，感受与直觉是这一阶段的线索。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">03</div><div class="t">位置解读</div><div class="x">过去的位置提示了尚未消化的经验。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">04</div><div class="t">综合取向</div><div class="x">把注意力放回可自我观察的部分，而非结果。</div><div class="b">依据：R-TAROT-01</div></div></div><div class="more">还有 6 条解读…</div></div></div><div class="phone"><div class="top"><span>12月8日</span><span>✦ 连续 3 天</span></div>
+<div class="table"><img class="hero" src="cards/major.17.webp" alt=""><div class="halo"></div>
+<div class="tcap"><b>星星</b><span>MAJOR XVII · WATER</span></div></div>
+<div class="chips2"><span>水元素</span><span>大阿卡那</span><span>正位</span></div>
+<div class="sheet"><div class="sh">解读<span>玖条</span></div><div class="sheet-items"><div class="it"><div class="n">01</div><div class="t">四柱结构</div><div class="x">牌面给出的不是一个结论，而是一组值得留意的张力。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">02</div><div class="t">元素分布</div><div class="x">水元素占据主导，感受与直觉是这一阶段的线索。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">03</div><div class="t">位置解读</div><div class="x">过去的位置提示了尚未消化的经验。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">04</div><div class="t">综合取向</div><div class="x">把注意力放回可自我观察的部分，而非结果。</div><div class="b">依据：R-TAROT-01</div></div></div></div><button class="btn primary">存入记录</button></div><div class="phone"><div class="stat"><span>12/08 MON</span><span>连续 03</span><span>每日一牌</span></div>
+<h1 class="ed">今日<small>Oracle of the day</small></h1>
+<div class="edhero"><img class="edcard" src="cards/major.17.webp" alt=""><div class="edmeta"><div class="ov">NO.17 · MAJOR</div>
+<h2>星星</h2><p>水元素 · 正位</p><div class="line"></div><p class="note">希望与疗愈的原型，允许自己慢慢来。</p></div></div>
+<div class="edsec"><span>解读</span><em>09</em></div><div class="edgrid"><div class="mi"><i>01</i><b>四柱结构</b><p>牌面给出的不是一个结论，而是一组值得留意的张力。</p></div><div class="mi"><i>02</i><b>元素分布</b><p>水元素占据主导，感受与直觉是这一阶段的线索。</p></div><div class="mi"><i>03</i><b>位置解读</b><p>过去的位置提示了尚未消化的经验。</p></div><div class="mi"><i>04</i><b>综合取向</b><p>把注意力放回可自我观察的部分，而非结果。</p></div></div></div><div class="rlab">占卜</div><div class="phone"><div class="hd"><h1>占卜</h1><span class="pill">三张牌阵</span></div>
+<div class="card"><div class="ct">牌阵</div><div class="chips"><span class="on">三张牌阵 · 3</span><span>单张 · 1</span><span>凯尔特 · 10</span></div>
+<div class="field"><label>所问之事</label><div class="ta">这件事我该怎么看？</div></div><button class="btn primary">洗牌</button></div>
+<div class="card"><div class="ct">已翻 3/3</div><div class="spread"><img class="" src="cards/swords.10.webp" alt=""><img class="" src="cards/pentacles.09.webp" alt=""><img class="" src="cards/wands.09.webp" alt=""></div></div>
+<div class="card"><div class="ct">解读 · 13 条</div><div class="items"><div class="it"><div class="n">01</div><div class="t">四柱结构</div><div class="x">牌面给出的不是一个结论，而是一组值得留意的张力。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">02</div><div class="t">元素分布</div><div class="x">水元素占据主导，感受与直觉是这一阶段的线索。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">03</div><div class="t">位置解读</div><div class="x">过去的位置提示了尚未消化的经验。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">04</div><div class="t">综合取向</div><div class="x">把注意力放回可自我观察的部分，而非结果。</div><div class="b">依据：R-TAROT-01</div></div></div></div></div><div class="phone"><div class="top"><span>占卜</span><span>三张牌阵</span></div>
+<div class="card dark"><div class="ct">所问之事</div><div class="ta">这件事我该怎么看？</div><button class="btn primary">洗牌</button></div>
+<div class="table t2"><div class="tri"><img class="" src="cards/swords.10.webp" alt=""><img class="" src="cards/pentacles.09.webp" alt=""><img class="" src="cards/wands.09.webp" alt=""></div>
+<div class="tcap"><b>3 / 3 已翻开</b><span>过去 · 现在 · 未来</span></div></div>
+<div class="sheet"><div class="sh">解读<span>拾叁条</span></div><div class="sheet-items"><div class="it"><div class="n">01</div><div class="t">四柱结构</div><div class="x">牌面给出的不是一个结论，而是一组值得留意的张力。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">02</div><div class="t">元素分布</div><div class="x">水元素占据主导，感受与直觉是这一阶段的线索。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">03</div><div class="t">位置解读</div><div class="x">过去的位置提示了尚未消化的经验。</div><div class="b">依据：R-TAROT-01</div></div><div class="it"><div class="n">04</div><div class="t">综合取向</div><div class="x">把注意力放回可自我观察的部分，而非结果。</div><div class="b">依据：R-TAROT-01</div></div></div></div></div><div class="phone"><div class="stat"><span>占卜</span><span>DIVINATION</span><span>3 CARDS</span></div>
+<h1 class="ed">三张牌阵<small>Past · Present · Future</small></h1>
+<div class="chips3"><span class="on">单张</span><span class="on">三张</span><span>凯尔特</span></div>
+<div class="field"><label>所问之事</label><div class="ta">这件事我该怎么看？</div></div>
+<div class="edgrid3"><img class="" src="cards/swords.10.webp" alt=""><img class="" src="cards/pentacles.09.webp" alt=""><img class="" src="cards/wands.09.webp" alt=""></div>
+<div class="edsec"><span>解读</span><em>13</em></div><div class="edgrid2"><div class="mi"><i>01</i><b>牌阵结构</b><p>三张牌构成一条时间线。</p></div><div class="mi"><i>02</i><b>位置解读</b><p>过去的位置提示未消化的经验。</p></div></div></div><div class="rlab">牌库</div><div class="phone"><div class="hd"><h1>牌库</h1><span class="pill">78 张</span></div>
+<div class="chips"><span class="on">全部</span><span>大阿卡那</span><span>权杖</span><span>圣杯</span><span>宝剑</span><span>星币</span></div>
+<div class="grid3"><div class="mini"><img class="" src="cards/major.00.webp" alt=""><b>愚者</b><span>大阿卡那</span></div><div class="mini"><img class="" src="cards/major.01.webp" alt=""><b>魔术师</b><span>大阿卡那</span></div><div class="mini"><img class="" src="cards/cups.01.webp" alt=""><b>圣杯一</b><span>水元素</span></div><div class="mini"><img class="" src="cards/wands.09.webp" alt=""><b>权杖九</b><span>火元素</span></div><div class="mini"><img class="" src="cards/pentacles.09.webp" alt=""><b>星币九</b><span>土元素</span></div><div class="mini"><img class="" src="cards/swords.10.webp" alt=""><b>宝剑十</b><span>风元素</span></div><div class="mini"><img class="" src="cards/major.17.webp" alt=""><b>星星</b><span>大阿卡那</span></div><div class="mini"><img class="" src="cards/back.webp" alt=""><b>牌背</b><span>星夜鎏金</span></div><div class="mini"><img class="" src="cards/cups.01.webp" alt=""><b>圣杯二</b><span>水元素</span></div></div><div class="foot">78 张原创 AI 插画 · 星夜鎏金牌组</div></div><div class="phone"><div class="top"><span>牌库</span><span>78 张</span></div>
+<div class="chips2"><span>全部</span><span>大阿卡那</span><span>权杖</span><span>圣杯</span><span>宝剑</span><span>星币</span></div>
+<div class="grid4"><div class="m2"><img class="" src="cards/major.00.webp" alt=""><b>愚者</b></div><div class="m2"><img class="" src="cards/major.01.webp" alt=""><b>魔术师</b></div><div class="m2"><img class="" src="cards/cups.01.webp" alt=""><b>圣杯一</b></div><div class="m2"><img class="" src="cards/wands.09.webp" alt=""><b>权杖九</b></div><div class="m2"><img class="" src="cards/pentacles.09.webp" alt=""><b>星币九</b></div><div class="m2"><img class="" src="cards/swords.10.webp" alt=""><b>宝剑十</b></div><div class="m2"><img class="" src="cards/major.17.webp" alt=""><b>星星</b></div><div class="m2"><img class="" src="cards/back.webp" alt=""><b>牌背</b></div></div></div><div class="phone"><div class="stat"><span>牌库</span><span>DECK</span><span>78</span></div>
+<h1 class="ed">七十八张<small>The complete arcana</small></h1>
+<div class="chips3"><span class="on">全部</span><span>大阿卡那</span><span>权杖</span><span>圣杯</span><span>宝剑</span><span>星币</span></div>
+<div class="grid4c"><div class="m3"><img class="" src="cards/major.00.webp" alt=""><b>愚者</b><i>01</i></div><div class="m3"><img class="" src="cards/major.01.webp" alt=""><b>魔术师</b><i>02</i></div><div class="m3"><img class="" src="cards/cups.01.webp" alt=""><b>圣杯一</b><i>03</i></div><div class="m3"><img class="" src="cards/wands.09.webp" alt=""><b>权杖九</b><i>04</i></div><div class="m3"><img class="" src="cards/pentacles.09.webp" alt=""><b>星币九</b><i>05</i></div><div class="m3"><img class="" src="cards/swords.10.webp" alt=""><b>宝剑十</b><i>06</i></div><div class="m3"><img class="" src="cards/major.17.webp" alt=""><b>星星</b><i>07</i></div><div class="m3"><img class="" src="cards/back.webp" alt=""><b>牌背</b><i>08</i></div></div></div><div class="rlab">记录</div><div class="phone"><div class="hd"><h1>记录</h1><span class="pill">共 3 条</span></div>
+<div class="rec"><div><b>三张牌阵 · 情感</b><span>12-08 11:20 · sha256:6131</span></div><em>塔罗</em></div><div class="rec"><div><b>今日 · 2026-12-08</b><span>12-08 11:20 · f9b531ce81</span></div><em>塔罗</em></div><div class="rec"><div><b>单张指引</b><span>12-08 11:20 · 7ac2d91e40</span></div><em>塔罗</em></div><div class="row"><button class="btn ">导出全部</button><button class="btn ">清空</button></div></div><div class="phone"><div class="top"><span>记录</span><span>共 3 条</span></div>
+<div class="rec2"><img class="thumb2" src="cards/major.17.webp" alt=""><div><b>今日 · 2026-12-08</b><span>f9b531ce81</span></div></div><div class="rec2"><img class="thumb2" src="cards/wands.09.webp" alt=""><div><b>三张牌阵 · 情感</b><span>sha256:6131</span></div></div><div class="rec2"><img class="thumb2" src="cards/cups.01.webp" alt=""><div><b>单张指引</b><span>7ac2d91e40</span></div></div><div class="row"><button class="btn ">导出全部</button><button class="btn ">清空</button></div></div><div class="phone"><div class="stat"><span>记录</span><span>ARCHIVE</span><span>03</span></div>
+<h1 class="ed">记录<small>Your readings, kept locally</small></h1>
+<div class="rec3"><i>01</i><div><b>今日 · 2026-12-08</b><span>f9b531ce81</span></div><em>→</em></div><div class="rec3"><i>02</i><div><b>三张牌阵 · 情感</b><span>sha256:6131</span></div><em>→</em></div><div class="rec3"><i>03</i><div><b>单张指引</b><span>7ac2d91e40</span></div><em>→</em></div><div class="row"><button class="btn ">导出全部</button><button class="btn ">清空</button></div></div><div class="rlab">设置</div><div class="phone"><div class="hd"><h1>设置</h1></div>
+<div class="card"><div class="ct">牌面</div><div class="kit"><img class="thumb" src="cards/major.17.webp" alt=""><div><b>星夜鎏金</b><p>78 张原创 AI 插画</p></div></div></div>
+<div class="card"><div class="ct">抽牌</div><label class="sw"><input type="checkbox" checked> 启用逆位</label>
+<label class="sw"><input type="checkbox"> 固定随机种子</label></div>
+<div class="card"><div class="ct">关于</div><div class="kv"><span>版本</span><b>v3.0 · 塔罗专属</b></div><div class="kv"><span>联网</span><b>全程不联网</b></div></div></div><div class="phone"><div class="top"><span>设置</span><span>v3.0</span></div>
+<div class="table t3"><img class="hero" src="cards/major.17.webp" alt=""><div class="tcap"><b>星夜鎏金</b><span>78 张原创 AI 插画</span></div></div>
+<div class="card dark"><label class="sw"><input type="checkbox" checked> 启用逆位</label>
+<label class="sw"><input type="checkbox"> 固定随机种子</label></div>
+<div class="card dark"><div class="kv"><span>版本</span><b>v3.0 · 塔罗专属</b></div><div class="kv"><span>联网</span><b>全程不联网</b></div></div></div><div class="phone"><div class="stat"><span>设置</span><span>SETTINGS</span><span>v3.0</span></div>
+<h1 class="ed">设置<small>Preferences</small></h1>
+<div class="edset"><i>01</i><div><b>牌面</b><p>星夜鎏金 · 78 张 AI 插画</p><img class="thumb3" src="cards/major.17.webp" alt=""></div></div>
+<div class="edset"><i>02</i><div><b>抽牌</b><p>☑ 启用逆位　☐ 固定种子</p></div></div>
+<div class="edset"><i>03</i><div><b>关于</b><p>v3.0 · 全程不联网</p></div></div></div></div></div></body></html>

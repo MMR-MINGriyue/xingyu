@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:#0B1730;color:#EAF1FB;
              linear-gradient(160deg,#0B1730,#101F3D 62%,#0A1428)}
 .pwa-main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
-.pwa-nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);
+.pwa-nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);
   border-top:1px solid #20365B;background:rgba(11,23,48,.94);
   padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .pwa-tab{appearance:none;border:0;background:none;color:#7A8EAC;font:inherit;
@@ -111,14 +111,30 @@ export const UI = `
 .pwa-empty .big{font-size:34px;opacity:.5;margin:0 0 10px}
 .pwa-empty p{font-size:13px;line-height:1.8;margin:0}
 
-/* 解读条目（序号 + 首条总览突出，与 DSH 插件同口径） */
+/* 解读条目（序号 + 首条总览突出，与 DSH 插件同口径）
+   入场动画＝B「鎏金剧场」：逐条左滑淡入 + 鎏金左边框。
+   翻牌保持 A「星尘呼吸」原样（见下方 ceremony 段），两者混搭。 */
 .pwa-reading{counter-reset:rd}
 .pwa-reading .it{counter-increment:rd;position:relative;padding:11px 12px 11px 38px;
-  border:1px solid #20365B;border-left:2px solid #6E9BD8;border-radius:10px;
-  background:#122145;margin:0 0 8px}
+  border:1px solid #20365B;border-left:2px solid #E8C979;border-radius:10px;
+  background:#122145;margin:0 0 8px;
+  animation:pwaReadingIn .48s cubic-bezier(.22,.8,.3,1) both}
+.pwa-reading .it:nth-child(1){animation-delay:.04s}
+.pwa-reading .it:nth-child(2){animation-delay:.09s}
+.pwa-reading .it:nth-child(3){animation-delay:.14s}
+.pwa-reading .it:nth-child(4){animation-delay:.19s}
+.pwa-reading .it:nth-child(5){animation-delay:.24s}
+.pwa-reading .it:nth-child(6){animation-delay:.29s}
+.pwa-reading .it:nth-child(7){animation-delay:.34s}
+.pwa-reading .it:nth-child(8){animation-delay:.39s}
+.pwa-reading .it:nth-child(9){animation-delay:.44s}
+.pwa-reading .it:nth-child(10){animation-delay:.49s}
+.pwa-reading .it:nth-child(11){animation-delay:.54s}
+.pwa-reading .it:nth-child(12){animation-delay:.59s}
+@keyframes pwaReadingIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
 .pwa-reading .it::before{content:counter(rd,decimal-leading-zero);position:absolute;
   left:12px;top:13px;font-size:11px;color:#DCE6F5;opacity:.6}
-.pwa-reading .it:first-child{border-left:3px solid #EAF1FB;
+.pwa-reading .it:first-child{border-left:3px solid #F5E1A8;
   background:linear-gradient(90deg,#1E3358,#122145)}
 .pwa-reading .it .t{font-size:13px;color:#EAF1FB;margin:0 0 5px;font-weight:500;letter-spacing:.04em}
 .pwa-reading .it .x{font-size:12.5px;line-height:1.78;color:#C6D4EA;margin:0}
@@ -158,6 +174,7 @@ export const UI = `
 @media (prefers-reduced-motion:reduce){
   .pwa-card-slot.ceremony .gx-flipper{transition:none}
   .pwa-card-slot.ceremony .gx-fp-back::after{animation:none}
+  .pwa-reading .it{animation:none}
 }
 
 /* 十字阵型（手机版：4 列自适应，永不横向溢出）
@@ -218,12 +235,249 @@ export const UI = `
 .pwa-kv b{color:#EAF1FB;font-weight:400;text-align:right;word-break:break-all}
 `;
 
+/* ───────────────────────── B 沉浸牌桌布局叠加层 ───────────────────────── */
+export const LAYOUT_B = `
+/* ══ B 沉浸牌桌 · 布局叠加层（靠后注入覆盖；只用 .layout-b 作用域，不动既有动画/引擎） ══ */
+.layout-b .pwa-title{font-size:17px;letter-spacing:.18em;color:#E8C979;text-shadow:0 0 18px rgba(232,201,121,.26)}
+.layout-b .pwa-sub{letter-spacing:.1em;color:#9FB2D0}
+/* 牌桌容器：径向金晕 + 深渐变 + 大圆角 */
+.layout-b .pwa-table{position:relative;overflow:hidden;border:1px solid #2A4470;border-radius:16px;
+  background:radial-gradient(circle at 50% 30%,rgba(232,201,121,.17),transparent 62%),linear-gradient(160deg,#101F3D,#0A1428);
+  padding:18px 12px 14px;text-align:center;margin-bottom:12px}
+.layout-b .pwa-table .pwa-card-t{font-size:13px;color:#E8C979;letter-spacing:.2em;margin-bottom:12px}
+/* 金色光环：伪元素造景，无需新增 DOM 节点 */
+.layout-b .pwa-stage{position:relative;display:block}
+.layout-b .pwa-stage::after{content:'';position:absolute;left:50%;top:50%;width:212px;height:212px;
+  transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(232,201,121,.3);
+  box-shadow:0 0 42px rgba(232,201,121,.12),inset 0 0 30px rgba(232,201,121,.09);pointer-events:none}
+.layout-b .pwa-stage .gx-card-face,.layout-b .pwa-stage .gx-flipper{position:relative;z-index:2}
+/* 牌名大字 */
+.layout-b .pwa-stage .cap b{font-size:15px;letter-spacing:.14em;color:#EAF1FB}
+/* 解读区 sheet 化（只改颜色/边框/间距，保留 pwaReadingIn 入场动画） */
+.layout-b .pwa-reading{border-top:1px solid #2A4470;padding-top:12px;margin-top:2px}
+.layout-b .pwa-reading .it{border:0;border-left:2px solid #5B5030;border-radius:0;
+  background:linear-gradient(90deg,rgba(232,201,121,.07),transparent);margin-bottom:8px;padding-left:14px}
+.layout-b .pwa-reading .it::before{color:#E8C979;opacity:.85}
+.layout-b .pwa-reading .it:first-child{border-left:3px solid #E8C979;
+  background:linear-gradient(90deg,rgba(232,201,121,.14),transparent)}
+/* 主按钮鎏金 */
+.layout-b .pwa-btn.primary{background:#E8C979;color:#0B1730;border-color:#E8C979;font-weight:600}
+/* 牌库 4 列 */
+.layout-b .pwa-deck{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+/* 记录行金调 */
+.layout-b .pwa-rec{background:linear-gradient(90deg,#101F3D,#122145);border-radius:10px}
+.layout-b .pwa-rec .tag{border-color:#5B5030;color:#E8C979}
+/* 底栏 / chip 选中金 */
+.layout-b .pwa-tab.on{color:#E8C979}
+.layout-b .pwa-tab.on .ic{text-shadow:0 0 10px rgba(232,201,121,.5)}
+.layout-b .pwa-chip.on{border-color:#E8C979;color:#F5E1A8;background:rgba(232,201,121,.14)}
+`;
+
+
+/* ───────────────────────── APP 规范层（B 沉浸规范版 · 最后注入） ─────────────────────────
+   依 UI 设计师逐行审查补齐移动端 APP 规范。全部以 .layout-b 作用域覆盖 LAYOUT_B，
+   不写 :root/body 配色、不改引擎/存档/牌面/翻牌动画。                              */
+export const APP_SPEC = `
+/* 全宽 + 四边安全区（不写死 520px 网页盒子） */
+html,body{overscroll-behavior-y:contain;-webkit-text-size-adjust:100%}
+.layout-b.pwa-root{
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  width:100%;max-width:none;margin:0;
+  height:100dvh;min-height:100dvh;
+  padding-left:var(--safe-l);padding-right:var(--safe-r);padding-top:var(--safe-t)}
+.layout-b .pwa-main{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding:16px 14px 20px}
+/* 底部 tab bar：48px 触摸 + 选中指示条 + 按压态，只吃一次底部安全区 */
+.layout-b .pwa-nav{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
+  min-height:calc(56px + var(--safe-b));padding:4px 6px calc(4px + var(--safe-b));
+  border-top:1px solid #34507A;background:rgba(11,23,48,.98)}
+.layout-b .pwa-tab{min-height:48px;justify-content:center;gap:2px;padding:4px 2px;
+  font-size:12px;line-height:1.2;border-radius:12px;position:relative;color:#A9BAD4}
+.layout-b .pwa-tab .ic{font-size:18px}
+.layout-b .pwa-tab.on::after{content:'';position:absolute;left:50%;bottom:2px;
+  transform:translateX(-50%);width:20px;height:3px;border-radius:2px;background:#E8C979}
+.layout-b .pwa-tab:active{background:rgba(232,201,121,.12)}
+.layout-b :is(.pwa-tab,.pwa-btn,.pwa-chip,.pwa-rec,.gx-arc-btn):focus-visible{
+  outline:2px solid #E8C979;outline-offset:2px}
+@media(min-width:720px){.layout-b.pwa-root{max-width:520px;margin:0 auto;box-shadow:0 0 0 1px #20365B}}
+/* 字号：标题 22 / 正文 14 / 辅助 12 / 输入保持 16（防 iOS 自动缩放） */
+.layout-b .pwa-title{font-size:22px;line-height:1.3;letter-spacing:.06em}
+.layout-b .pwa-sub,.layout-b .pwa-hint{font-size:13px;line-height:1.6;color:#A9BAD4}
+.layout-b .pwa-card-t{font-size:14px}
+.layout-b .pwa-field > label{font-size:13px;color:#A9BAD4}
+.layout-b .pwa-meta,.layout-b .pwa-rec .tx span,.layout-b .pwa-rec .tag,
+.layout-b .pwa-disc,.layout-b .pwa-reading .it .b{font-size:12px;color:#A9BAD4}
+.layout-b .pwa-kv{font-size:14px;min-height:48px}
+.layout-b .pwa-kit-meta i{font-size:11px;color:#A9BAD4}
+/* 触摸目标：按钮/筛选/记录行 ≥44px，开关 24px 且整行可点 */
+.layout-b .pwa-btn,.layout-b .pwa-chip,.layout-b .pwa-rec,.layout-b .pwa-install button{
+  min-height:44px;padding-top:10px;padding-bottom:10px;font-size:14px;line-height:1.2}
+.layout-b .pwa-chip{display:inline-flex;align-items:center;justify-content:center;
+  padding-left:14px;padding-right:14px}
+.layout-b .pwa-kv.has-switch{min-height:56px}
+.layout-b input[type=checkbox]{width:24px;height:24px;accent-color:#E8C979}
+.layout-b .pwa-card-slot.tap{min-width:96px;min-height:144px}
+.layout-b .pwa-install{padding:10px 12px}
+/* 牌库回 2 列（≥400px 才 3 列），筛选条吸顶 */
+.layout-b .pwa-deck{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:400px){.layout-b .pwa-deck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.layout-b .pwa-filter{position:sticky;top:0;z-index:3;background:#0B1730;
+  padding:6px 0;margin:-6px 0 10px}
+/* 详情改底部 sheet：吃安全区、圆角只在上边、底部手势条留白 */
+.layout-b .pwa-detail{inset:var(--safe-t) 0 var(--safe-b) 0;padding:14px;align-items:flex-end}
+.layout-b .pwa-detail-in{max-height:100%;width:100%;max-width:480px;
+  border-radius:18px 18px 0 0;padding:18px 16px calc(18px + var(--safe-b));overflow-y:auto}
+.layout-b .pwa-detail::after{content:'';position:sticky;bottom:0;display:block;
+  width:44px;height:4px;border-radius:2px;background:rgba(234,241,251,.4);margin:0 auto 8px}
+/* 记录页工具条吸底，主操作不被长列表压走 */
+.layout-b .pwa-row.sticky-tools{position:sticky;bottom:0;z-index:2;
+  background:#0B1730;padding:8px 0;margin-top:8px}
+/* 今日牌光环自适应，避免 320px 屏挤压 */
+.layout-b .pwa-stage::after{width:min(196px,70vw);height:auto;aspect-ratio:1}
+.layout-b .pwa-stage .gx-card-face,.layout-b .pwa-stage .gx-flipper{max-width:min(150px,45vw)}
+`;
+
+/* ───────────────────────── A 仪式台 · 占卜页牌阵精修（最后注入） ─────────────────────────
+   用户选定 A 方向：三张牌阵加大牌位 + 步骤圆点鎏金连接线；单张指引居中金晕。
+   只作用于 .pwa-spread（占卜页新容器），十字阵 .pwa-cross / 今日页 / 牌库完全不动。 */
+export const SPREAD_A = `
+.pwa-spread{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+/* 三张牌阵：步骤圆点骑在鎏金连接线上，牌位加大到 118px */
+.sp-three{position:relative}
+.sp-three::before{content:'';position:absolute;left:10%;right:10%;top:10px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,121,.42) 16%,rgba(232,201,121,.42) 84%,transparent);
+  pointer-events:none}
+.sp-three .sp-step{position:relative;width:118px;padding-top:12px}
+.sp-three .sp-step .step{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;
+  width:20px;height:20px;border-radius:50%;background:#1A2E58;border:1px solid #E8C979;
+  color:#E8C979;font-size:11px;line-height:18px;text-align:center;
+  font-family:ui-monospace,Menlo,Consolas,monospace}
+.sp-three .pwa-card-slot{width:118px}
+.sp-three .pwa-card-slot .gx-card-face{width:118px}
+.sp-three .pwa-card-slot .gx-face-svg{width:118px;height:177px}
+.sp-three .pwa-card-slot .gx-face-img{width:118px;height:177px}
+.sp-three .pwa-card-slot.ceremony .gx-flipper{width:118px;height:177px}
+/* 单张指引：居中 + 径向金晕 */
+.sp-single{position:relative;justify-content:center;padding:16px 0 6px}
+.sp-single::before{content:'';position:absolute;left:50%;top:calc(50% - 4px);width:210px;height:210px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(232,201,121,.2),transparent 66%)}
+.sp-single .pwa-card-slot{position:relative;z-index:1;width:140px}
+.sp-single .pwa-card-slot .gx-card-face{width:140px}
+.sp-single .pwa-card-slot .gx-face-svg{width:140px;height:210px}
+.sp-single .pwa-card-slot .gx-face-img{width:140px;height:210px}
+.sp-single .pwa-card-slot.ceremony .gx-flipper{width:140px;height:210px}
+/* 窄屏（<360px）回退：牌位改流式，永不横向溢出 */
+@media (max-width:359px){
+  .sp-three .sp-step{width:31%}
+  .sp-three .pwa-card-slot,.sp-three .pwa-card-slot .gx-card-face,
+  .sp-single .pwa-card-slot,.sp-single .pwa-card-slot .gx-card-face{width:100%}
+  .sp-three .pwa-card-slot .gx-face-svg,.sp-three .pwa-card-slot .gx-face-img,
+  .sp-single .pwa-card-slot .gx-face-svg,.sp-single .pwa-card-slot .gx-face-img{width:100%;height:auto;aspect-ratio:2/3}
+  .sp-three .pwa-card-slot.ceremony .gx-flipper,.sp-single .pwa-card-slot.ceremony .gx-flipper{width:100%;height:auto;aspect-ratio:2/3}
+}
+@media (prefers-reduced-motion:reduce){.sp-single::before{display:none}}
+`;
+
+/* ───────────────────────── 手机适配打磨层（最后注入） ─────────────────────────
+   逐页审查探针（320/360/390px）发现的两类真实问题，纯 CSS 修复：
+   ① 牌库卡关键词行 11px < 12px 下限（78 张牌全中）——提到 12px；
+   ② 设置页触摸目标不达标：pwa-switch 行高 38px、checkbox 24px、种子输入框 24px
+      ——开关行 min-height 44px + checkbox 26px + input 高 44px（16px 字号防 iOS 缩放）。
+   只覆盖布局问题，不动组件逻辑/hook/动画。 */
+export const MOBILE_POLISH = `
+/* 牌库与所有卡位的关键词行：11px → 12px（辅助文字下限） */
+.pwa-card-slot .cap span{font-size:12px}
+/* 设置页开关行：整行可点 ≥44px，checkbox 加大到 26px，点按区贴合行高 */
+.pwa-switch{min-height:44px;padding:6px 0}
+.layout-b .pwa-switch input,.pwa-switch input{width:26px;height:26px}
+/* 种子输入框：高 44px、字号 16px（防 iOS 聚焦自动放大） */
+.pwa-input{min-height:44px;font-size:16px}
+`;
+
+/* ───────────────────────── 视觉A · 星夜鎏金 · 分享卡 + 复用仪式步骤 + 可信卡 ─────────────────────────
+   追加在 MOBILE_POLISH 之后注入（不覆盖既有移动端打磨）。
+   仅用已有 token / 既有金 #E8C979 · #F5E1A8；无新色值、无医疗/预测承诺。 */
+export const CEREMONY_SHARE_CSS = `
+/* 战略A 可信卡：鎏金小标 + 左金线，沿用 .pwa-card 骨架 */
+.pwa-trust-card{border-left:2px solid #E8C979}
+.pwa-trust-card .pwa-card-t{color:#E8C979}
+/* 分享触发按钮：吸底悬浮 ≥44px */
+.share-fab{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:8;
+  min-height:44px;padding:10px 16px;border:1px solid #E8C979;border-radius:999px;
+  background:rgba(11,23,48,.96);color:#E8C979;font:inherit;font-size:14px;letter-spacing:.06em;
+  cursor:pointer;box-shadow:0 0 16px rgba(232,201,121,.2)}
+/* 分享遮罩 + 卡片：深蓝鎏金高定 */
+.share-mask{position:fixed;inset:0;z-index:30;background:rgba(7,15,34,.94);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.share-card{position:relative;width:100%;max-width:360px;max-height:100%;overflow-y:auto;
+  border:1px solid #E8C979;border-radius:16px;padding:22px 20px 18px;
+  background:radial-gradient(circle at 50% 22%,rgba(232,201,121,.16),transparent 60%),linear-gradient(160deg,#122145,#0B1730 70%);
+  box-shadow:0 0 34px rgba(232,201,121,.14),inset 0 0 0 1px rgba(245,225,168,.18);
+  color:#EAF1FB;font-family:var(--dsw-alias-font-family,Georgia,"Songti SC","STSong",serif)}
+.share-card .share-wordmark{font-size:20px;letter-spacing:.24em;color:#F5E1A8;text-align:center;
+  text-shadow:0 0 18px rgba(232,201,121,.3)}
+.share-card .share-rule{height:1px;margin:12px 0 16px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,121,.55),transparent)}
+.share-card .share-card-name{font-size:20px;letter-spacing:.1em;color:#EAF1FB;text-align:center}
+.share-card .share-arcana{font-size:12px;color:#E8C979;text-align:center;letter-spacing:.14em;margin-top:5px}
+.share-card .share-meta{margin-top:16px;display:flex;justify-content:space-between;gap:10px;
+  font-size:12px;color:#9FB2D0;border-bottom:1px dashed #2A4470;padding-bottom:10px}
+.share-card .share-line{margin-top:12px;font-size:13px;line-height:1.8;color:#C6D4EA}
+.share-card .share-hash{margin-top:12px;font-size:12px;color:#7A8EAC;
+  font-family:var(--dsw-alias-font-mono,ui-monospace,Menlo,Consolas,monospace);word-break:break-all}
+.share-card .share-disc{margin-top:16px;padding-top:10px;border-top:1px solid #2A4470;
+  font-size:12px;line-height:1.7;color:#9FB2D0}
+/* 固定免责角标：不随卡片内容滚动 */
+.share-card .share-badge{position:sticky;bottom:0;display:block;margin-top:12px;
+  font-size:12px;line-height:1.5;color:#E8C979;letter-spacing:.04em}
+.share-actions{display:flex;gap:10px;margin-top:14px}
+.share-actions .pwa-btn{flex:1 1 0}
+/* 复用仪式步骤：①②③ 鎏金连线，沿用 SPREAD_A 的 .sp-three 视觉语言。
+   DivineTab 后续可把自己的 .sp-step/.step 换成本组件；此处纯新增，不改占卜页。 */
+.cer-steps{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cer-steps::before{content:'';position:absolute;left:10%;right:10%;top:10px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,121,.42) 16%,rgba(232,201,121,.42) 84%,transparent);
+  pointer-events:none}
+.cer-steps .cer-step{position:relative;width:96px;padding-top:12px}
+.cer-steps .cer-step .n{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:2;
+  width:20px;height:20px;border-radius:50%;background:#1A2E58;border:1px solid #E8C979;
+  color:#E8C979;font-size:12px;line-height:18px;text-align:center;
+  font-family:var(--dsw-alias-font-mono,ui-monospace,Menlo,Consolas,monospace)}
+.cer-steps .cer-step .t{font-size:12px;color:#9FB2D0;text-align:center;margin-top:5px}
+@media (prefers-reduced-motion:reduce){
+  .share-card,.share-fab{transition:none;animation:none}
+}
+`;
+
+/* ───────────────────────── 方向B · 品牌字标同源 ─────────────────────────
+   统一「中文大字标 + 英文小字标 + 一句话签名」三段结构；
+   仅用既有金 #E8C979 / #F5E1A8 与 token，不新增色值、不写 :root/body。 */
+export const BRAND_CSS = `
+.brand-mark{text-align:center;font-family:var(--dsw-alias-font-family,Georgia,"Songti SC","STSong",serif)}
+.brand-mark .brand-cn{font-size:26px;letter-spacing:.34em;text-indent:.34em;line-height:1.15;color:#F5E1A8}
+.brand-mark .brand-en{font-size:12px;letter-spacing:.32em;text-indent:.32em;color:#E8C979;margin-top:4px}
+.brand-mark .brand-sig{font-size:12px;letter-spacing:.06em;color:#9FB2D0;margin-top:8px}
+.brand-mark .brand-sig b{color:#E8C979;font-weight:400}
+/* 分享卡内沿用原字标位置尺寸，包在 .brand-mark 里 */
+.share-card .brand-mark .brand-cn{font-size:20px;letter-spacing:.24em;text-indent:.24em;
+  text-shadow:0 0 18px rgba(232,201,121,.3)}
+.share-card .brand-mark .brand-en{margin-top:3px}
+.share-card .brand-mark .brand-sig{margin-top:6px;font-size:12px}
+/* 紧凑模式：favicon/角标等小尺寸场景预留 */
+.brand-mark-compact .brand-cn{font-size:16px}
+.brand-mark-compact .brand-en{font-size:12px}
+.brand-mark-compact .brand-sig{display:none}
+`;
+
 /* ───────────────────────── 常量 ───────────────────────── */
 export const TABS = [
   { id: 'today', ic: '☾', label: '今日' },
   { id: 'divine', ic: '✦', label: '占卜' },
   { id: 'deck', ic: '❖', label: '牌库' },
   { id: 'records', ic: '▤', label: '记录' },
+  { id: 'partner', ic: '◇', label: '对照' },
   { id: 'settings', ic: '⚙', label: '设置' },
 ];
 export function tabFromHash() {

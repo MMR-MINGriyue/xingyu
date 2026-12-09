@@ -137,7 +137,7 @@ function buildTarotPrompt(chart, reading, opts) {
     L.push('（本次无规则库条目）');
   } else {
     items.forEach((it, i) => {
-      L.push(`### ${i + 1}. ${it.id}`);
+      L.push(`### ${i + 1}. ${it.title || it.id}${it.title ? `（${it.id}）` : ''}`);
       L.push(String(it.text || ''));
       L.push(`依据：${(it.basis || []).join('、') || '（无）'}；source=${it.source || 'rule'}；ruleId=${it.ruleId || '—'}`);
       L.push('');

@@ -100,11 +100,53 @@ make-icons.py           生成 icons/（Pillow）
 
 ## 手机适配细节
 
-- `.pwa-root` 限宽 520px 居中；`gx-layout` 强制单栏，`gx-side` 取消 sticky。
+- APP 默认开启 `.layout-b`：`.pwa-root` **手机全宽**（`width:100%;max-width:none`）+ 四边安全区，**仅 ≥720px 平板才限宽 520px 居中**；`gx-layout` 强制单栏，`gx-side` 取消 sticky。
 - 凯尔特十字阵型在手机上改为 `repeat(4, minmax(0, 1fr))` + `max-width:460px`——**永不横向溢出**（桌面版是 132px 固定列）。
 - 所有输入框 `font-size:16px`（iOS 对 <16px 的输入框会自动放大整页）。
 - `env(safe-area-inset-*)` 用于页头、导航、主区。
 - `ErrorBoundary` 兜底任何渲染期异常（显示错误原文 + 「重新载入」），存档不会丢。
+
+## 页面与动画
+
+从三个方向里选定**混搭：A 的翻牌 + B 的解读入场**。
+
+- **翻牌（A 星尘呼吸）**：沿用现有占卜仪式 `.gx-flipper`——双面 3D 平滑翻转 `.62s cubic-bezier(.2,.7,.25,1)`、牌背常驻 3.4s 缓慢旋转的星尘光环、翻开瞬间牌面鎏金描边 + 柔光。未翻开时正面整块 `aria-hidden` + 空 `alt`，无障碍树不剧透牌名。
+- **解读入场（B 鎏金剧场）**：`.pwa-reading .it` 逐条左滑淡入（`@keyframes pwaReadingIn`：`translateX(16px)→0`、`opacity 0→1`、`.48s`），第 1–12 条按 `nth-child` 设 40ms 递增延迟形成错峰；解读卡左边框改鎏金 `#E8C979`，首条总览用更亮的 `#F5E1A8`。今日页与占卜页共用同一 `.pwa-reading`，一处 CSS 全覆盖。
+- **无障碍**：`prefers-reduced-motion: reduce` 下关闭解读入场动画（翻牌 transition / 光环此前已关）。
+- 三方向对比预览见 `preview-polish.html`（真牌面自动循环播放），截图归档 `divination-design/polish-concepts.png`；落地后实拍 `divination-design/polish-reading-anim.png`。
+
+## 页面排版布局
+
+五页排版从 A/B/C 三方向里选定 **B · 沉浸牌桌**（15 个手机框 = 5 页 × 3 方向的对比预览见 `preview-layouts.html`）。
+
+- **实现方式**：不动任何组件逻辑/hook/引擎/既有动画——在 `pwa-root` 加 `layout-b` 开关 class + 一份 `.layout-b` 作用域的纯 CSS 叠加层（`src/theme.js` 的 `LAYOUT_B`，靠后注入覆盖颜色/圆角/列数）。今日页「今日之牌」卡与设置页「牌面」卡各加 `pwa-table`（径向金晕 `radial-gradient(...rgba(232,201,121,.16)...)`）与 `pwa-stage`（金色光环伪元素）造牌桌氛围；解读区 sheet 化（金左框 + 渐变底，保留入场动画）；牌库由 3 列改 **4 列**；按钮/标签/筛选 chip 的高亮态统一鎏金 `#E8C979`。
+- **零回归**：翻牌 3D 仪式、解读错峰入场、防剧透 `aria-hidden`、存档去重全部原样保留；ErrorBoundary 崩溃页的 `pwa-root` 未被误加 class（用带 `style` 行的唯一锚点精确命中）。
+- **构建**：`app.js` 253487 B（+2938），SW 缓存 `xingyu-v2-c0daf2dcf7`，79 张牌面资源齐全；`node --check` 通过。
+- **真机验证**：新 origin（8831 端口避 SW 缓存）逐页走查——今日页抽牌→翻牌→9 条解读 sheet 正常、牌库 78 张 4 列、设置页牌桌预览正常。PIL 采样：深底 `#0B1730` 占 95.3% / `#101F3D` 占 96.8%，均色 (15.9, 28.1, 53.1) 深蓝，金色为半透明光环点缀（纯金 0.02% 符合预期）。
+
+## APP 规范重做（B 沉浸规范版 · v3）
+
+用户指出上一版「B 沉浸牌桌」只是换皮肤、不符合手机 APP 规范。**UI 设计师**逐行审查五页 + 外壳 + README + Android 配置，确认七类违规：①安全区只处理 bottom、顶部/左右缺失；②触摸目标普遍 <44×44（tab/chip/安装条/复选框/牌位）；③`.pwa-root` 520px 居中像网页盒子、APK 应全宽；④字号大量低于下限（标题 17px / 辅助 12px / 依据 9.5px / tab 11.5px）；⑤`#7A8EAC` 对深底仅 3.4:1 不达 WCAG；⑥滚动层级乱（切 tab 丢滚动、弹层未吃安全区、无 dialog 语义/系统返回关闭）；⑦牌库 4 列在 320px 下每卡约 70px 读不清、凯尔特十字牌位太小。
+
+按一贯偏好，先出两套**都符合 APP 规范**的预览（A 稳妥规范版 / B 沉浸规范版，10 个手机框 = 5 页 × 2 方案）供挑选，用户选定 **B · 沉浸规范版**。落地以**纯 CSS 规范层 + 外壳语义**为主，不动引擎/存档/牌面/翻牌动画：
+
+- **CSS 规范层**（`src/theme.js` 的 `APP_SPEC`，最后注入覆盖 `LAYOUT_B`）：全宽 + 四边 `env(safe-area-inset-*)`；底部 tab bar 48px 触摸 + 选中鎏金指示条 + 按压态 + `:focus-visible` 焦点环；按钮/筛选/记录行 ≥44px、开关 24px 且整行可点；字号标题 22 / 正文 14 / 辅助 12 / 输入保持 16；辅助色提亮到 `#A9BAD4`（对比度达标）；牌库回 2 列（≥400px 才 3 列）+ 筛选条吸顶；详情改底部 sheet（吃安全区、上圆角、手势条留白）；记录工具条吸底；今日牌光环改 `min(196px,70vw)` 自适应。
+- **外壳语义**（`src/app.jsx`）：`scrollMemo` 在切 tab 时保留各页滚动位置（只记不渲染、不动各页 hook）；安装条按钮去掉内联小字号样式，统一走 44px 规范。
+- **弹层语义**（`src/tabs/DeckTab.jsx` / `RecordsTab.jsx`）：详情弹层加 `role="dialog" aria-modal="true" aria-label`；`pushState` + `popstate`/`Esc` 让 Android 系统返回键优先关弹层而非退出 App。
+- **原生配置**：`index.html` 删除 `maximum-scale=1,user-scalable=no`（违反 WCAG 1.4.4）；`styles.xml` 由 `Theme.AppCompat.Light.DarkActionBar` 改 `DayNight.NoActionBar` + `windowLightStatusBar=false` + 状态栏/导航栏 `#0B1730`，与 Web 深底对齐。
+- **零回归**：翻牌 3D 仪式、解读错峰入场、防剧透、存档去重、78 张牌面全部原样保留；无 `:root`/`body` 全局配色污染。
+- **构建与验证**：`app.js` 258988 B、`node --check` 通过、SW 缓存 `xingyu-v2-2ba094e0eb`（79 张牌面齐全）。新 origin（8848 端口避旧 SW 缓存）真机走查：主流程抽牌→翻牌→9 条解读→牌库 78 张→弹层 `dialog` 语义与关闭全部正常；CSS 探针量化：`.pwa-root` 320px 全宽 / `maxWidth:none`、`pwa-nav` 56px / `pwa-tab` 48px / `pwa-title` 22px / `pwa-btn` 44px、`overflowY:auto`、**`scrollWidth=clientWidth=320`（零横向溢出）**。对比预览 `preview-app-specs.html`、截图归档 `divination-design/app-specs-compare.png` / `app-spec-applied-today.png`。
+
+## 解读文案去技术腔（B · 中度自然读感 · v2）
+
+真实引擎样本暴露两个问题：①文案满是给开发者看的技术腔（「正位只表示逆位流取值为 0」「引用 id 为 tarot.kw.wands.page.u」「同一 seed 与同一版本重算」）；②13 条解读的 `title` 全为空，而 APP 的 `.pwa-reading` 渲染 `it.title`，导致每条只有序号+正文。
+
+按一贯偏好先看三档对比（A 轻度去技术词 / B 中度自然读感 / C 深度读者视角，同一真实盘面 13 条各写一版，保留全部事实数值与依据），用户选定 **B · 中度自然读感**。落地为模板层改造、非硬编码这 13 条，任意盘面都自然：
+
+- **`src/corpus-tarot.js`**：新增本地中文牌名映射（`MAJOR_NAMES`/`SUIT_NAMES`/`COURT_NAMES`/`ELEM_CN`/`NUM_CN`/`SPREAD_NAMES` + `cardName(id)`，不反向 import ui 以免循环依赖）；`ELEMENT_GLOSS`/`ORIENTATION_GLOSS`/`MEANING_TAG_GLOSS`/`SUIT_GLOSS` 常量换自然语气；每条 `push()` 第 4 参传 `{title:...}`（item 已 spread extra，零改 push 签名）并重写正文模板。例：旧「正位只表示逆位流取值为 0」→ 新「正位只是牌面朝向，不代表结果好坏」；旧「同一 seed 与同一版本重算」→ 新「只要种子和版本不变，重抽会得到一模一样的结果」。
+- **`src/prompt-tarot.js`**：解读草稿标题由 `it.id` 改为 `it.title || it.id`，有标题时括注 id——外部 AI 看到友好标题、仍保留技术 id 可追溯；正文用 `it.text` 自动联动。
+- **零回归**：文案不进 `chartHash`（`sha256:6131384fe…` 未变），牌序黄金向量、正逆位、统计、免责全部原样；`core-smoke` EXIT=0（prompt 因新增标题 8189→8283 字）。
+- **构建与真机验证**：`app.js` 259397 B、`node --check` 通过、SW 缓存 `xingyu-v2-1459328d83`（79 张牌面齐全）。新 origin（8837 端口避旧 SW 缓存）走查：今日页抽牌→翻牌，9 条解读全部带标题（牌阵概览 / 单张指引·星币侍从 / 关于星币侍从 / 正逆位 / 大阿卡那 / 花色分布 / 元素分布 / 可复现性 / 边界说明），正文自然语气、牌名中文化、序号 01–09 与依据行完整。三档对比 `divination-design/tarot-copy-compare.html` / `.png`，落地实拍 `tarot-reading-v2.png`。
 
 ## 已验证
 
@@ -121,8 +163,14 @@ make-icons.py           生成 icons/（Pillow）
 | 牌库 | 78 张全览 + 6 个花色筛选生效（如大阿卡那 78→22），每张带 AI 插画 + 牌名 + 2 关键词，底注「78 张原创 AI 插画 · 星夜鎏金牌组」 |
 | 设置页 | AI 牌面预览（major.17）+ 启用逆位 + 固定种子 + 版本信息；占星与卡组换肤入口均已移除 |
 | 完全离线 | SW 预缓存 79 个牌面资源，停服后重新导航页面完整渲染、点「洗牌」跑出完整结果 |
+| 页面与动画 | 真机新 origin（8822 端口避 SW 缓存）走查：抽今日牌 → 翻牌 A 仪式 3D 平滑翻转 → 9 条解读按 B 鎏金左滑错峰入场（序号 01–09、鎏金依据行完整）；`core-smoke` EXIT=0 内核零回归，动画 CSS 已入 `app.js` |
+| 页面排版布局（B 沉浸牌桌） | 真机新 origin（8831 端口避 SW 缓存）逐页走查：今日页抽牌→翻牌→9 条解读 sheet、牌库 78 张 4 列、设置页牌桌预览全部正常；PIL 采样深底 `#0B1730` 95.3% / `#101F3D` 96.8%，均色深蓝；`node --check` 通过、`layout-b` 层已入 `app.js` |
+| APP 规范重做（B 沉浸规范版） | UI 设计师逐行审查后按七类违规重做；两套规范预览供挑选、用户选 B。真机新 origin（8848 端口）走查主流程 + 弹层 `dialog` 语义 + 关闭正常；CSS 探针量化 `.pwa-root` 全宽 320px / `pwa-tab` 48px / `pwa-title` 22px / `pwa-btn` 44px / `scrollWidth=clientWidth=320` 零横向溢出 / `overflowY:auto`；切 tab 滚动保持、系统返回关弹层已接入；`node --check` 通过、`APP_SPEC` 已入 `app.js`（258988 B） |
+| 解读文案 v2（B 自然读感） | 三档对比用户选 B：corpus-tarot.js 加中文牌名映射 + GLOSS 自然语气 + 每条 push 补 `title`（item 已 spread extra，零改签名）；prompt-tarot.js 标题用 title 并括注 id。13 条 title 全补齐、正文去技术腔、牌名中文化；core-smoke EXIT=0、`chartHash` 未变（文案不进指纹）、prompt 8189→8283。真机新 origin（8837 端口）抽牌→翻牌，9 条带标题解读全部正常 |
+| 牌阵精修（A 仪式台） | 三方向预览（真实牌面）用户选 A：`theme.js` 新增 `SPREAD_A` 样式层（三张牌阵 `.sp-three` 牌位 118px + ①②③步骤圆点骑鎏金连线、单张 `.sp-single` 140px 居中径向金晕、<360px 流式回退），`DivineTab.jsx` 三张/单张容器换 `.pwa-spread` 结构、十字阵保持 `.pwa-cross` 原阵型；`app.js` 262384 B、SW 缓存 `xingyu-v2-2c18d64e36`、`core-smoke` EXIT=0。真机走查三牌阵：三张牌步骤圆点+连线生效、单张金晕居中、凯尔特十字（挑战横跨等）零回归，无横向溢出。截图 `spread-concept-{a,b,c}.png`（预览）与 `spread-a-{three,single,cross}-applied.png`（落地实拍） |
+| 手机适配打磨（探针驱动） | 新增 `probe-mobile.mjs` 回归探针（playwright headless chromium，320/360/390px × 五 tab，量化 overflowX/smallTouch/smallFont/tooWide）：首轮发现牌库 78×11px 关键词行 + 设置页 switch 38px/checkbox 24px/种子输入 24px 三类问题（今日/占卜/记录零问题、无横向溢出）。`theme.js` 新增 `MOBILE_POLISH` 层（cap 关键词 12px、switch 行 44px+checkbox 26px、`.pwa-input` 44px+16px 字号防 iOS 缩放，specificity 覆盖 `.layout-b` 规则），`app.jsx` 注入链末尾追加。`app.js` 263046 B、SW 缓存 `xingyu-v2-0ba105bc9b`、`core-smoke` EXIT=0、复查探针 **TOTAL-ISSUES 0**（checkbox 豁免：由 ≥44px 父行承担点按区，符合 HIG）。15 张走查截图 `mobile-walk-{320,360,390}-{today,divine,deck,records,settings}.png` 归档 |
 
-截图归档于 `D:\workspace\divination-design\`：`app-refactor-today.png` / `app-refactor-deck.png` / `app-refactor-settings.png`。
+截图归档于 `D:\workspace\divination-design\`：`app-refactor-today.png` / `app-refactor-deck.png` / `app-refactor-settings.png` / `polish-concepts.png`（动画三方向对比）/ `polish-reading-anim.png`（动画落地实拍）/ `layout-concepts-overview.png`（排版三方向对比）/ `layout-b-today.png` / `layout-b-deck.png` / `layout-b-settings.png`（B 沉浸牌桌三页实拍）/ `app-specs-compare.png`（两套 APP 规范预览对比）/ `app-spec-applied-today.png`（APP 规范落地实拍）/ `tarot-copy-compare.png`（三档文案对比）/ `tarot-reading-v2.png`（文案 v2 落地实拍）/ `mobile-walk-{320,360,390}-{today,divine,deck,records,settings}.png`（手机适配打磨 15 张走查）。
 
 ## 已知边界
 
@@ -188,3 +236,21 @@ npm run cap:sync     # 重建 app.js + 同步 www + cap sync android
 - debug 包可直接安装调试；若要上架应用商店，需要另配 release 签名密钥，那是后续步骤。
 
 - **CI 踩坑记录（2026-12，已解决）**：`android-actions/setup-android@v3` 在 2026-09 后默认安装 Google 已从 SDK 仓库移除的废弃包 `tools`，会以 `Failed to find package 'tools'` 失败；改用 runner 预装 SDK 后，也不要硬编码 `cmdline-tools/latest/bin`（实际是 `16.0` 等版本目录）。当前 workflow 用 `find` 探测真实 sdkmanager 路径、只接受许可，platform/build-tools 交给 AGP 按 `variables.gradle` 自动下载——run#3 已验证可产出 APK（app-debug.apk，约 33 MB，含 AndroidManifest/classes.dex/resources.arsc）。
+
+
+---
+
+## v4.0：竞品方向落地——可信显性化 + 轻反思闭环 + 克制双人 + 星夜鎏金高定（2026-12-09）
+
+按竞品分析（见 `D:\workspace\divination-design\竞品分析.md`）用户拍板的四方向落地：战略 A/B/C 全选 + 视觉 A 星夜鎏金仪式高定。全部本地实现，不联网、不外发、不引入医疗/预测承诺。
+
+- **第 6 个 tab「对照」**：`theme.js TABS` 加 `{id:'partner',ic:'◇',label:'对照'}`，导航栅格 `.pwa-nav` 由 `repeat(5,1fr)` 改 `repeat(6,1fr)`（基础 + `.layout-b` 两处）；`app.jsx` 接入 `PartnerTab`。320/390px 走查六个 tab 全在、零横向溢出。
+- **战略 A 可信卡**：设置页 3 张 `.pwa-trust-card`——「关网也能用」「数据只在本机」「同日同牌」（chartHash 可核对），均为代码中可验证事实。
+- **战略 B 轻反思闭环**：`archive.js` 白名单加 `microAction/moodRating(0–5)/feedback(useful|useless)`；`TodayTab` 抽牌翻牌后出现「轻反思 · 今天的一个小动作」卡（微行动输入 + 1–5 自评 + 有用反馈 + 可折叠 1 分钟稳定提示，按钮 ≥44px、aria 标注、无动画尊重 reduced-motion）；`RecordsTab` 加「近 7 日回看」卡（每天一行牌名/心情/微行动，空日标「未抽牌」）。两处均「只存本机」。
+- **战略 C 克制双人对照**：新 `src/partner.js`（键 `xingyu.partner.v1`、30 条上限、白名单归一化、订阅/导出/降级）+ `src/tabs/PartnerTab.jsx`（opt-in 门控 → 双方称呼/牌/心情 1–5/想聊的事 → `buildPrompts` 生成开放问题与边界练习，每条带 ruleId；保存/载入/删除/导出）。口径：不判断对错、不给合盘结论、不预测关系走向；每屏显示「双方输入只存这台设备，不上传」+ 免责。`selftest-partner.mjs` **51/0**。
+- **视觉 A 星夜鎏金高定**：`theme.js` 新导出 `CEREMONY_SHARE_CSS`（追加在 `MOBILE_POLISH` 之后，不覆盖移动端打磨）；`app.jsx` 加 `ShareCard`（role=dialog、Esc/遮罩/按钮三路关闭、复制文案含免责、固定免责角标 `.share-badge`）+ 全局悬浮 `.share-fab`（取最新 tarot 存档，无则占位）+ 可复用 `CeremonySteps({steps})`（暴露 `window.__xingyuCeremonySteps`，DivineTab 未改）。仅用既有鎏金 #E8C979/#F5E1A8，无新色值。
+- **构建/部署**：修复视觉 agent 误从 `corpus-tarot.js` 顶层 import `cardName`（实际只在 `_internal`）→ 改 `corpusInternal.cardName`。`node build.mjs` BUILD-OK，`app.js` 293552 B；`node sync-www.mjs` 把 www/ 同步到 293552 B；`npx cap sync android` 把 `android/.../public/app.js` 同步到 293552 B（三处一致）。
+- **验证**：selftest-partner 51/0、core-smoke EXIT=0；真实浏览器走查 `_verify_landing.mjs`（用后删）320/390 两档 **30/0**——六 tab、无横向溢出（0px）、可信卡 3 张、反思卡（抽牌翻牌后）、7 日回看、对照 opt-in + 双栏、分享卡 FAB 打开 + 免责角标、零运行时错误。截图归档 `D:\workspace\divination-design\landing-{settings,today,partner,share}-390.png`。
+- **纪律**：不写 `:root/body` 污染宿主；新 hook 全部追加在既有 hook 之后不重排；不动引擎/corpus 计算逻辑；`h` 采用带默认值的解构以兼容直接调用。
+
+> **真机目视**：自动化只覆盖 DOM/布局/无溢出；配色观感、分享卡实际排版仍需你在支持图像的环境目视确认。

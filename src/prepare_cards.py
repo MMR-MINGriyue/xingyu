@@ -6,7 +6,7 @@ import os
 from PIL import Image
 
 SRC = r"D:\workspace\divination-design\ai-tarot-samples"
-OUT = r"D:\workspace\xingyu-pwa\cards"
+OUT = r"D:\workspace\divination-app\cards"
 os.makedirs(OUT, exist_ok=True)
 
 # 大阿卡那：文件序号 → major 编号（01 愚者是特例，04..24 依次对应 major.01..21）

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星谕 · 页面与动画打磨方向</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060d1c;color:#EAF1FB;font-family:Georgia,"Songti SC","STSong",serif;padding:22px 18px 40px}
+.hd{text-align:center;margin:0 0 4px}
+.hd h1{font-size:20px;letter-spacing:.18em;font-weight:500;margin:0 0 6px;color:#EAF1FB;text-shadow:0 0 18px rgba(220,230,245,.28)}
+.hd p{font-size:12px;color:#9FB2D0;letter-spacing:.06em;margin:0;line-height:1.7}
+.stage{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:22px}
+.dir{width:300px}
+.dir-h{text-align:center;margin:0 0 10px}
+.dir-h b{display:block;font-size:14px;letter-spacing:.12em;font-weight:500;color:#EAF1FB}
+.dir-h span{display:block;font-size:11px;color:#9FB2D0;margin-top:4px;line-height:1.55}
+.phone{width:300px;height:612px;border:1px solid #2A4470;border-radius:26px;background:#0B1730;overflow:hidden;
+  box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 0 0 1px rgba(220,230,245,.05);position:relative;display:flex;flex-direction:column}
+.bar{height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;font-size:10px;color:#9FB2D0;border-bottom:1px solid #20365B}
+.bar .dot{width:6px;height:6px;border-radius:50%;background:#6E9BD8;box-shadow:0 0 6px #6E9BD8}
+.screen{flex:1 1 auto;overflow:hidden;padding:14px 14px 8px;position:relative}
+.ttl{font-size:19px;letter-spacing:.12em;margin:2px 0 2px;font-weight:500;color:#EAF1FB}
+.sub{font-size:11px;color:#9FB2D0;margin:0 0 14px;letter-spacing:.05em}
+.card{border:1px solid #2A4470;border-radius:12px;background:rgba(18,33,69,.78);padding:12px;margin:0 0 11px}
+.card-t{font-size:12px;letter-spacing:.1em;color:#DCE6F5;margin:0 0 10px}
+.cards{display:flex;gap:8px;justify-content:center;perspective:900px}
+.slot{width:80px}
+.flip{position:relative;width:80px;height:120px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 5px 16px rgba(0,0,0,.5)}
+.face img{width:100%;height:100%;object-fit:cover;display:block}
+.back::after{content:'';position:absolute;inset:0;pointer-events:none}
+.front{transform:rotateY(180deg)}
+.cap{font-size:10px;color:#9FB2D0;text-align:center;margin-top:6px;letter-spacing:.04em;height:14px}
+.read .it{border:1px solid #20365B;border-left:2px solid #6E9BD8;border-radius:9px;background:#122145;
+  padding:8px 10px;margin:0 0 7px}
+.read .it .t{font-size:11.5px;color:#EAF1FB;margin:0 0 3px}
+.read .it .x{font-size:10.5px;color:#C6D4EA;line-height:1.6;margin:0}
+.nav{height:52px;flex:0 0 52px;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #20365B;
+  background:rgba(11,23,48,.96);padding:6px 4px}
+.nav .tb{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#7A8EAC}
+.nav .tb .ic{font-size:17px;line-height:1}
+.nav .tb.on{color:#EAF1FB}
+.note{font-size:10.5px;color:#7A8EAC;line-height:1.7;text-align:center;margin:10px 4px 0}
+
+/* ============ A 星尘呼吸 ============ */
+.a .back::after{background:conic-gradient(from 0deg,transparent,rgba(216,178,122,.30),transparent 42%);animation:aHalo 3.4s linear infinite}
+.a .front{box-shadow:0 5px 16px rgba(0,0,0,.5),inset 0 0 0 1px rgba(216,178,122,.5),0 0 16px rgba(216,178,122,.18)}
+.a .flip{animation:aFlip 6s cubic-bezier(.22,.68,.25,1) infinite}
+.a .it{animation:aItem 6s ease infinite}
+.a .it:nth-child(1){animation-delay:.15s}.a .it:nth-child(2){animation-delay:.22s}
+.a .it:nth-child(3){animation-delay:.29s}.a .it:nth-child(4){animation-delay:.36s}
+.a.screen{animation:aBreath 6s ease-in-out infinite}
+@keyframes aHalo{to{transform:rotate(360deg)}}
+@keyframes aFlip{0%,22%{transform:rotateY(0)}38%,88%{transform:rotateY(180deg)}100%{transform:rotateY(0)}}
+@keyframes aItem{0%,38%{opacity:0;transform:translateY(9px)}50%,88%{opacity:1;transform:translateY(0)}96%,100%{opacity:0;transform:translateY(9px)}}
+@keyframes aBreath{0%,100%{background-position:0 0}50%{background-position:0 -6px}}
+
+/* ============ B 鎏金剧场 ============ */
+.b .back::after{background:conic-gradient(from 0deg,transparent,rgba(240,200,130,.5),transparent 30%);animation:bHalo 2.6s linear infinite}
+.b .front{box-shadow:0 8px 20px rgba(0,0,0,.6),inset 0 0 0 2px rgba(240,200,130,.7),0 0 26px rgba(240,200,130,.4)}
+.b .flip{animation:bFlip 6s cubic-bezier(.34,1.56,.5,1) infinite}
+.b .it{animation:bItem 6s cubic-bezier(.22,.8,.3,1) infinite}
+.b .it:nth-child(1){animation-delay:.15s}.b .it:nth-child(2){animation-delay:.25s}
+.b .it:nth-child(3){animation-delay:.35s}.b .it:nth-child(4){animation-delay:.45s}
+.b .it{border-left-color:#E8C979}
+@keyframes bHalo{to{transform:rotate(360deg)}}
+@keyframes bFlip{0%,20%{transform:rotateY(0)}34%,40%{transform:rotateY(168deg)}44%,88%{transform:rotateY(180deg)}100%{transform:rotateY(0)}}
+@keyframes bItem{0%,40%{opacity:0;transform:translateX(16px)}54%,88%{opacity:1;transform:translateX(0)}96%,100%{opacity:0;transform:translateX(16px)}}
+
+/* ============ C 静水流深 ============ */
+.c .back::after{background:none}
+.c .front{box-shadow:0 5px 16px rgba(0,0,0,.4)}
+.c .flip{animation:cFlip 6s ease infinite}
+.c .it{animation:cItem 6s ease infinite}
+.c .it:nth-child(1),.c .it:nth-child(2),.c .it:nth-child(3),.c .it:nth-child(4){animation-delay:.05s}
+.c .it{border-left-color:#5B82B8}
+@keyframes cFlip{0%,26%{transform:rotateY(0)}34%,88%{transform:rotateY(180deg)}96%,100%{transform:rotateY(0)}}
+@keyframes cItem{0%,36%{opacity:0}44%,88%{opacity:1}96%,100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){.flip,.it,.back::after,.screen{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="hd">
+  <h1>星谕 · 页面与动画打磨方向</h1>
+  <p>三个方向自动循环播放「翻牌 → 解读入场」，都是真牌面。挑一个方向落地，或告诉我混搭。</p>
+</div>
+<div class="stage">
+
+  <!-- A 星尘呼吸 -->
+  <div class="dir a">
+    <div class="dir-h"><b>A · 星尘呼吸</b><span>延续现有星图调性 · 柔和光晕 + 逐条上浮</span></div>
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span class="dot"></span></div>
+      <div class="screen">
+        <div class="ttl">今日</div><div class="sub">12-08 · 每天一张牌 · 连续 3 天</div>
+        <div class="card"><div class="card-t">今日之牌</div>
+          <div class="cards">
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.00.webp" alt=""></div></div><div class="cap">愚者</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.01.webp" alt=""></div></div><div class="cap">魔术师</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/cups.01.webp" alt=""></div></div><div class="cap">圣杯一</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-t">解读 · 4 条</div>
+          <div class="read">
+            <div class="it"><div class="t">牌阵结构</div><div class="x">三张牌构成一段完整叙事。</div></div>
+            <div class="it"><div class="t">核心基调</div><div class="x">愚者开启一段新的旅程。</div></div>
+            <div class="it"><div class="t">元素分布</div><div class="x">风与水的组合，思绪流动。</div></div>
+            <div class="it"><div class="t">行动提示</div><div class="x">保持开放，留意当下的信号。</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav"><div class="tb on"><span class="ic">☾</span>今日</div><div class="tb"><span class="ic">✦</span>占卜</div><div class="tb"><span class="ic">❖</span>牌库</div><div class="tb"><span class="ic">▤</span>记录</div><div class="tb"><span class="ic">⚙</span>设置</div></div>
+    </div>
+    <div class="note">缓和克制，光晕缓慢旋转、解读错峰上浮。最贴近原型，改动最小。</div>
+  </div>
+
+  <!-- B 鎏金剧场 -->
+  <div class="dir b">
+    <div class="dir-h"><b>B · 鎏金剧场</b><span>强仪式感 · 弹跳翻转 + 金光迸发 + 左滑入场</span></div>
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span class="dot"></span></div>
+      <div class="screen">
+        <div class="ttl">今日</div><div class="sub">12-08 · 每天一张牌 · 连续 3 天</div>
+        <div class="card"><div class="card-t">今日之牌</div>
+          <div class="cards">
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.00.webp" alt=""></div></div><div class="cap">愚者</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.01.webp" alt=""></div></div><div class="cap">魔术师</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/cups.01.webp" alt=""></div></div><div class="cap">圣杯一</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-t">解读 · 4 条</div>
+          <div class="read">
+            <div class="it"><div class="t">牌阵结构</div><div class="x">三张牌构成一段完整叙事。</div></div>
+            <div class="it"><div class="t">核心基调</div><div class="x">愚者开启一段新的旅程。</div></div>
+            <div class="it"><div class="t">元素分布</div><div class="x">风与水的组合，思绪流动。</div></div>
+            <div class="it"><div class="t">行动提示</div><div class="x">保持开放，留意当下的信号。</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav"><div class="tb on"><span class="ic">☾</span>今日</div><div class="tb"><span class="ic">✦</span>占卜</div><div class="tb"><span class="ic">❖</span>牌库</div><div class="tb"><span class="ic">▤</span>记录</div><div class="tb"><span class="ic">⚙</span>设置</div></div>
+    </div>
+    <div class="note">翻牌带轻微过冲回弹、鎏金描边加粗发光，解读逐条左滑切入。更有"仪式"感。</div>
+  </div>
+
+  <!-- C 静水流深 -->
+  <div class="dir c">
+    <div class="dir-h"><b>C · 静水流深</b><span>极简克制 · 纯淡入淡出 + 微小位移，无光环</span></div>
+    <div class="phone">
+      <div class="bar"><span>9:41</span><span class="dot"></span></div>
+      <div class="screen">
+        <div class="ttl">今日</div><div class="sub">12-08 · 每天一张牌 · 连续 3 天</div>
+        <div class="card"><div class="card-t">今日之牌</div>
+          <div class="cards">
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.00.webp" alt=""></div></div><div class="cap">愚者</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/major.01.webp" alt=""></div></div><div class="cap">魔术师</div></div>
+            <div class="slot"><div class="flip"><div class="face back"><img src="cards/back.webp" alt=""></div><div class="face front"><img src="cards/cups.01.webp" alt=""></div></div><div class="cap">圣杯一</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-t">解读 · 4 条</div>
+          <div class="read">
+            <div class="it"><div class="t">牌阵结构</div><div class="x">三张牌构成一段完整叙事。</div></div>
+            <div class="it"><div class="t">核心基调</div><div class="x">愚者开启一段新的旅程。</div></div>
+            <div class="it"><div class="t">元素分布</div><div class="x">风与水的组合，思绪流动。</div></div>
+            <div class="it"><div class="t">行动提示</div><div class="x">保持开放，留意当下的信号。</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav"><div class="tb on"><span class="ic">☾</span>今日</div><div class="tb"><span class="ic">✦</span>占卜</div><div class="tb"><span class="ic">❖</span>牌库</div><div class="tb"><span class="ic">▤</span>记录</div><div class="tb"><span class="ic">⚙</span>设置</div></div>
+    </div>
+    <div class="note">去掉旋转光环，动画压到最短，只留淡入淡出。安静、省电、低干扰。</div>
+  </div>
+
+</div>
+</body>
+</html>

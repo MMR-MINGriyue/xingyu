@@ -7,6 +7,11 @@ import {
   LS_DAILY, LS_HISTORY, streakOf,
 } from '../shared.js';
 
+/* 轻反思闭环：三个本地字段与 LS_HISTORY[date] 同层，缺省值在此集中兜底 */
+const microActionOf = (r) => (r && typeof r.microAction === 'string' ? r.microAction : '');
+const moodRatingOf = (r) => (r && Number.isInteger(r.moodRating) && r.moodRating >= 0 && r.moodRating <= 5 ? r.moodRating : 0);
+const feedbackOf = (r) => (r && (r.feedback === 'useful' || r.feedback === 'useless') ? r.feedback : null);
+
 /* ───────────────────────── 今日 ───────────────────────── */
 export default function TodayTab({ settings, saveEntry, go }) {
   const [daily, setDaily] = useState(() => loadJson(LS_DAILY, { date: '', cardId: null, reversed: false }));
@@ -18,6 +23,8 @@ export default function TodayTab({ settings, saveEntry, go }) {
   const [history, setHistory] = useState(() => loadJson(LS_HISTORY, {}));
   const [mood, setMood] = useState(() => (loadJson(LS_HISTORY, {})[TODAY()] || {}).mood || '');
   const [moodSaved, setMoodSaved] = useState(false);
+  const [microDraft, setMicroDraft] = useState(() => microActionOf((loadJson(LS_HISTORY, {})[TODAY()] || {})));
+  const [hintOpen, setHintOpen] = useState(false);
   const today = TODAY();
   const isToday = daily.date === today && !!daily.cardId;
   const streak = streakOf(history);
@@ -30,17 +37,34 @@ export default function TodayTab({ settings, saveEntry, go }) {
     setDaily(next); saveJson(LS_DAILY, next); setFlipped(false);
     // 仪式增强：抽牌即落一条当日 history（保留用户已写的心情）
     const prev = loadJson(LS_HISTORY, {})[today] || {};
-    const hs = { ...loadJson(LS_HISTORY, {}), [today]: { cardId: pos.cardId, mood: prev.mood || '', note: prev.note || '' } };
+    const hs = { ...loadJson(LS_HISTORY, {}), [today]: {
+      cardId: pos.cardId, mood: prev.mood || '', note: prev.note || '',
+      microAction: microActionOf(prev), moodRating: moodRatingOf(prev), feedback: feedbackOf(prev),
+    } };
     setHistory(hs); saveJson(LS_HISTORY, hs);
     setMood(prev.mood || ''); setMoodSaved(false);
+    setMicroDraft(microActionOf(prev));
   };
 
   const saveMood = () => {
     const hs = loadJson(LS_HISTORY, {});
     const prev = hs[today] || {};
-    hs[today] = { ...prev, cardId: prev.cardId || daily.cardId, mood: mood.trim(), note: prev.note || '' };
+    hs[today] = { ...prev, cardId: prev.cardId || daily.cardId, mood: mood.trim(), note: prev.note || '',
+      microAction: microActionOf(prev), moodRating: moodRatingOf(prev), feedback: feedbackOf(prev) };
     setHistory(hs); saveJson(LS_HISTORY, hs); setMoodSaved(true);
   };
+
+  const todayRecord = history[today] || {};
+  const patchToday = (patch) => {
+    const hs = loadJson(LS_HISTORY, {});
+    const prev = hs[today] || {};
+    hs[today] = { ...prev, cardId: prev.cardId || daily.cardId, mood: prev.mood || '', note: prev.note || '',
+      microAction: microActionOf(prev), moodRating: moodRatingOf(prev), feedback: feedbackOf(prev), ...patch };
+    setHistory(hs); saveJson(LS_HISTORY, hs);
+  };
+  const saveMicroAction = () => patchToday({ microAction: microDraft.trim() });
+  const currentRating = moodRatingOf(todayRecord);
+  const currentFeedback = feedbackOf(todayRecord);
 
   const reading = useMemo(() => {
     if (!isToday) return null;
@@ -65,9 +89,9 @@ export default function TodayTab({ settings, saveEntry, go }) {
           h('button', { className: 'pwa-btn primary block', onClick: draw }, '抽今日牌'),
         )
       : h('div', null,
-          h('div', { className: 'pwa-card' },
+          h('div', { className: 'pwa-card pwa-table' },
             h('div', { className: 'pwa-card-t' }, '今日之牌'),
-            h('div', { style: { display: 'flex', justifyContent: 'center', margin: '6px 0 12px' } },
+            h('div', { className: 'pwa-stage', style: { display: 'flex', justifyContent: 'center', margin: '6px 0 12px' } },
               h('div', { style: { width: '150px' } },
                 h(CardSlot, {
                   cardId: daily.cardId, reversed: daily.reversed, faceUp: flipped,
@@ -98,6 +122,63 @@ export default function TodayTab({ settings, saveEntry, go }) {
                 h('button', { className: 'pwa-btn block', onClick: saveMood, disabled: moodSaved },
                   moodSaved ? '已记下' : '记下心情'),
                 h('p', { className: 'pwa-hint' }, '心情只存在本机，作为这一天仪式的注脚。'),
+              )
+            : null,
+          flipped
+            ? h('div', { className: 'pwa-card' },
+                h('div', { className: 'pwa-card-t' }, '轻反思 · 今天的一个小动作'),
+                h('div', { className: 'pwa-field' },
+                  h('label', { htmlFor: 'pwa-micro-action' }, '今天的一个小动作（可留空）'),
+                  h('input', {
+                    id: 'pwa-micro-action', className: 'pwa-input', type: 'text',
+                    value: microDraft, maxLength: 140,
+                    placeholder: '例如：深呼吸三次，把注意力拉回此刻',
+                    onChange: (e) => setMicroDraft(e.target.value),
+                    onKeyDown: (e) => { if (e.key === 'Enter') saveMicroAction(); },
+                  }),
+                ),
+                h('button', { className: 'pwa-btn block', onClick: saveMicroAction }, '记下小动作'),
+
+                h('div', { style: { marginTop: '14px' } },
+                  h('div', { className: 'pwa-hint' }, '此刻状态自评（1–5）'),
+                  h('div', { className: 'pwa-row', role: 'group', 'aria-label': '此刻状态自评' },
+                    [1, 2, 3, 4, 5].map((n) => h('button', {
+                      key: n, type: 'button', className: 'pwa-chip' + (currentRating === n ? ' on' : ''),
+                      style: { minHeight: '44px', minWidth: '44px' },
+                      'aria-pressed': currentRating === n,
+                      'aria-label': `自评 ${n} 分`,
+                      onClick: () => patchToday({ moodRating: currentRating === n ? 0 : n }),
+                    }, String(n))),
+                  ),
+                ),
+
+                h('div', { style: { marginTop: '14px' } },
+                  h('div', { className: 'pwa-hint' }, '这次解读对你有用吗？'),
+                  h('div', { className: 'pwa-row' },
+                    h('button', {
+                      type: 'button', className: 'pwa-chip' + (currentFeedback === 'useful' ? ' on' : ''),
+                      style: { minHeight: '44px' }, 'aria-pressed': currentFeedback === 'useful',
+                      onClick: () => patchToday({ feedback: currentFeedback === 'useful' ? null : 'useful' }),
+                    }, '这次解读对我有用'),
+                    h('button', {
+                      type: 'button', className: 'pwa-chip' + (currentFeedback === 'useless' ? ' on' : ''),
+                      style: { minHeight: '44px' }, 'aria-pressed': currentFeedback === 'useless',
+                      onClick: () => patchToday({ feedback: currentFeedback === 'useless' ? null : 'useless' }),
+                    }, '暂时没用'),
+                  ),
+                ),
+
+                h('button', {
+                  type: 'button', className: 'pwa-chip', style: { marginTop: '12px', minHeight: '44px' },
+                  'aria-expanded': hintOpen, 'aria-controls': 'pwa-calm-hint',
+                  onClick: () => setHintOpen((v) => !v),
+                }, hintOpen ? '收起 1 分钟稳定提示' : '需要静一静？看 1 分钟稳定提示'),
+                hintOpen
+                  ? h('p', { id: 'pwa-calm-hint', className: 'pwa-hint' },
+                      '若此刻情绪较强，可先停 60 秒：慢慢吸气 4 拍、呼气 6 拍，把注意力放回呼吸。非医疗建议，仅作短时稳定。')
+                  : null,
+
+                h('p', { className: 'pwa-hint' }, '以上小动作、自评与反馈只存本机，不会上传，也不构成预测或决策依据。'),
               )
             : null,
           flipped && reading

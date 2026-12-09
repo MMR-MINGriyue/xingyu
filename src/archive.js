@@ -48,6 +48,9 @@ function normEntry(raw) {
     reading: raw.reading && typeof raw.reading === 'object' ? raw.reading : null,
     chartHash: typeof raw.chartHash === 'string' ? raw.chartHash : '',
     note: typeof raw.note === 'string' ? raw.note : '',
+    microAction: typeof raw.microAction === 'string' ? raw.microAction : '',
+    moodRating: Number.isInteger(raw.moodRating) && raw.moodRating >= 0 && raw.moodRating <= 5 ? raw.moodRating : 0,
+    feedback: raw.feedback === 'useful' || raw.feedback === 'useless' ? raw.feedback : null,
   };
 }
 

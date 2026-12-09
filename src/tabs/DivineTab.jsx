@@ -138,13 +138,27 @@ export default function DivineTab({ settings, saveEntry, go }) {
       h('div', { className: 'pwa-card' },
         h('div', { className: 'pwa-card-t' },
           `${spread.name} · 已翻 ${revealed}/${chart.data.positions.length}`),
-        h('div', { className: chart.data.positions.length === 10 ? 'pwa-cross' : 'pwa-cards' },
-          chart.data.positions.map((p, i) => h(CardSlot, {
-            key: p.index, cardId: p.cardId, reversed: p.orientation === 'reversed',
-            faceUp: i < revealed, position: p.name, keywords: p.keywords,
-            ceremony: true,
-          })),
-        ),
+        /* A 仪式台：三张牌走 .sp-three（步骤圆点+鎏金连线），单张走 .sp-single（居中金晕），十字阵保持 .pwa-cross */
+        chart.data.positions.length === 10
+          ? h('div', { className: 'pwa-cross' },
+              chart.data.positions.map((p, i) => h(CardSlot, {
+                key: p.index, cardId: p.cardId, reversed: p.orientation === 'reversed',
+                faceUp: i < revealed, position: p.name, keywords: p.keywords,
+                ceremony: true,
+              })),
+            )
+          : h('div', { className: 'pwa-spread ' + (chart.data.positions.length === 1 ? 'sp-single' : 'sp-three') },
+              chart.data.positions.map((p, i) => h('div', {
+                key: p.index, className: chart.data.positions.length === 3 ? 'sp-step' : undefined,
+              },
+                chart.data.positions.length === 3 ? h('span', { className: 'step' }, String(i + 1)) : null,
+                h(CardSlot, {
+                  cardId: p.cardId, reversed: p.orientation === 'reversed',
+                  faceUp: i < revealed, position: p.name, keywords: p.keywords,
+                  ceremony: true,
+                }),
+              )),
+            ),
         step === 'reveal'
           ? h('div', { className: 'pwa-row', style: { marginTop: '12px' } },
               h('button', { className: 'pwa-btn primary', onClick: revealNext },

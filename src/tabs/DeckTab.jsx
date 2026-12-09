@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { DECK, KEYWORD_TAGS, lookupMeaning } from '../tarot-engine.js';
 import { TAROT_ELEM_CN } from '../ui-tarot.js';
 import { faceUrl } from '../faces.js';
@@ -16,6 +16,22 @@ export default function DeckTab() {
   }), [filter]);
 
   const detail = openId ? lookupMeaning(openId) : null;
+  // 弹层语义：系统返回键 / Esc 关闭（pushState 让 Android back 优先关弹层而非退出）
+  useEffect(() => {
+    if (!openId) return;
+    history.pushState({ sheet: openId }, '');
+    const onPop = () => setOpenId(null);
+    const onKey = (e) => { if (e.key === 'Escape') closeSheet(); };
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [openId]);
+  const closeSheet = () => {
+    if (history.state && history.state.sheet) history.back(); else setOpenId(null);
+  };
 
   return h('div', null,
     h('h1', { className: 'pwa-title' }, '牌库'),
@@ -30,7 +46,8 @@ export default function DeckTab() {
         key: c.id, cardId: c.id, reversed: false, faceUp: true,
         keywords: KEYWORD_TAGS[c.id], onClick: () => setOpenId(c.id),
       }))),
-    openId ? h('div', { className: 'pwa-detail', onClick: () => setOpenId(null) },
+    openId ? h('div', { className: 'pwa-detail', role: 'dialog', 'aria-modal': 'true',
+      'aria-label': '牌面详情', onClick: () => setOpenId(null) },
       h('div', { className: 'pwa-detail-in', onClick: (e) => e.stopPropagation() },
         h('div', { className: 'pwa-card-slot' },
           h('div', { className: 'gx-card-face' },
@@ -48,7 +65,7 @@ export default function DeckTab() {
           h('div', { className: 'pwa-kv' }, h('span', null, '逆位倾向'), h('b', null, detail.reversedTendencyId || '—')),
           h('div', { className: 'pwa-kv' }, h('span', null, '出处'), h('b', null, detail.sourceRef || '—')),
         ) : null,
-        h('button', { className: 'pwa-btn block', style: { marginTop: '14px' }, onClick: () => setOpenId(null) }, '关闭'),
+        h('button', { className: 'pwa-btn block', style: { marginTop: '14px' }, onClick: closeSheet }, '关闭'),
       ),
     ) : null,
     h('p', { className: 'pwa-hint' }, '78 张原创 AI 插画 · 星夜鎏金牌组'),
