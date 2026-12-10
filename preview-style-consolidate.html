@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang='zh-CN'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>星谕 · 样式收敛三方案预览</title>
+<style>
+  :root{--navy:#07101F;--gold:#E8C979;--gold2:#F5E1A8;--ink:#EAF1FB;--mut:#9FB2D0;--line:#2A4470}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050B18;color:var(--ink);font-family:Georgia,'Songti SC','STSong',serif;padding:26px 16px 60px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .top{text-align:center;padding:8px 0 22px}
+  .top h1{font-size:23px;letter-spacing:.16em;color:var(--gold2);font-weight:600}
+  .top p{color:var(--mut);font-size:13px;line-height:1.8;margin-top:10px}
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+  .tabs button{background:#122145;border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:22px;font-size:14px;cursor:pointer;min-height:44px;font-family:inherit}
+  .tabs button.active{background:linear-gradient(135deg,#E8C979,#F5E1A8);color:#0B1730;border-color:transparent;font-weight:700}
+  .panel{display:none}
+  .panel.active{display:block}
+  .h2{font-size:17px;color:var(--gold);letter-spacing:.1em;margin:0 0 6px;text-align:center}
+  .desc{font-size:12.5px;color:var(--mut);line-height:1.85;max-width:780px;margin:0 auto 20px;text-align:center}
+  .phones{display:flex;gap:22px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
+  .ph-col{text-align:center}
+  .ph-label{font-size:13px;color:var(--gold2);letter-spacing:.1em;margin-bottom:6px}
+  .ph-sub{font-size:11.5px;color:var(--mut);margin-bottom:10px;line-height:1.6}
+  .bars{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+  .bars i{display:block;height:8px;border-radius:4px;background:#2A4470}
+  .bars i.on{background:var(--gold)}
+  /* ── 手机 mock：按当前 app 的最终生效值还原（.layout-b 作用域） ── */
+  .phone{width:360px;max-width:100%;border:1px solid #2A4470;border-radius:26px;overflow:hidden;
+    background:linear-gradient(160deg,#0B1730,#101F3D 62%,#0A1428);box-shadow:0 18px 44px rgba(0,0,0,.55);
+    display:flex;flex-direction:column;--g1:#E8C979;--g2:#F5E1A8;--gb:#6E6238;--gsoft:rgba(232,201,121,.14)}
+  .phone[data-accent='silver']{--g1:#DCE6F5;--g2:#EAF1FB;--gb:#5B82B8;--gsoft:rgba(220,230,245,.14)}
+  .phone[data-accent='jade']{--g1:#8FD6C2;--g2:#B8E8DA;--gb:#3E6E62;--gsoft:rgba(143,214,194,.14)}
+  .phone .app-bar{display:flex;align-items:center;justify-content:center;min-height:64px;padding:8px 14px;
+    border-bottom:1px solid #2A4470;background:linear-gradient(180deg,#07101F,#0B1730)}
+  .brand-mark{display:grid;grid-template-columns:auto auto;column-gap:10px;text-align:left}
+  .brand-cn{font-size:22px;line-height:1.1;letter-spacing:.22em;color:var(--g2)}
+  .brand-en{font-size:12px;line-height:1.1;letter-spacing:.2em;color:var(--g1);margin:2px 0 0}
+  .brand-sig{grid-column:1/-1;font-size:12px;color:#A9BAD4;letter-spacing:.08em;margin-top:3px}
+  .brand-sig b{color:var(--g1);font-weight:400}
+  .phone .main{padding:16px 14px 20px}
+  .pwa-title{font-size:22px;line-height:1.3;letter-spacing:.06em;color:#EAF1FB;margin:2px 0 3px;font-weight:500}
+  .pwa-sub{font-size:13px;line-height:1.6;color:#A9BAD4;letter-spacing:.08em;margin:0 0 14px}
+  .hero-stage{position:relative;overflow:hidden;border:1px solid var(--gb);border-radius:18px;
+    background:radial-gradient(circle at 50% 28%,rgba(232,201,121,.18),transparent 58%),linear-gradient(160deg,#101F3D,#0A1428);
+    padding:18px 12px 16px;text-align:center;margin:0 0 12px}
+  .hero-kicker{font-size:12px;color:var(--g1);letter-spacing:.18em;margin-bottom:8px}
+  .stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+  .cardface,.mini{position:relative;isolation:isolate;border:1px solid rgba(217,184,106,.55);border-radius:5px;overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(245,225,168,.16),0 0 0 1px rgba(138,116,62,.4),0 8px 22px rgba(0,0,0,.55),0 0 18px rgba(217,184,106,.16)}
+  .cardface{width:140px}
+  .cardface img,.mini img{display:block;width:100%;height:auto;opacity:.97}
+  .cardface::after,.mini::after{content:'';position:absolute;inset:4px;z-index:2;pointer-events:none;border:1px solid rgba(217,184,106,.4);border-radius:3px}
+  .cap{font-size:11px;color:#9FB2D0;text-align:center;margin:5px 0 0;letter-spacing:.05em}
+  .cap i,.mini-cap i{display:block;font-style:normal;font-size:10px;color:#7A8EAC;margin:0 0 2px;letter-spacing:.08em}
+  .cap b{display:block;color:#EAF1FB;font-size:12px;font-weight:500}
+  .cap span{display:block;margin:2px 0 0;font-size:12px}
+  .ritual-steps{display:flex;align-items:center;gap:4px;margin:0 0 12px}
+  .rs-step{display:flex;align-items:center;gap:5px}
+  .rs-n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:1px solid var(--gb);background:#122145;color:var(--g1);font-size:12px;line-height:24px;text-align:center}
+  .rs-n.on{background:var(--g1);color:#0B1730;border-color:var(--g1)}
+  .rs-t{font-size:12px;color:#A9BAD4;letter-spacing:.08em;white-space:nowrap}
+  .rs-sep{flex:1 1 10px;min-width:10px;height:1px;background:linear-gradient(90deg,var(--gb),transparent)}
+  .filter{display:flex;flex-wrap:wrap;gap:8px;background:#07101F;padding:8px 0;margin:-8px 0 12px}
+  .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #2A4470;
+    border-radius:999px;background:rgba(18,33,69,.6);color:#A9BAD4;font-size:14px;line-height:1.2}
+  .chip.on{border-color:var(--g1);color:var(--g2);background:var(--gsoft)}
+  .deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 12px}
+  .mini-cap{font-size:12px;color:#EAF1FB;text-align:center;margin-top:5px}
+  .row{display:flex;gap:8px;margin:0 0 12px}
+  .btn{flex:1 1 0;appearance:none;border:1px solid var(--gb);border-radius:14px;background:transparent;color:var(--g2);
+    font-family:inherit;font-size:15px;min-height:48px;padding:10px 16px;letter-spacing:.08em;cursor:pointer}
+  .btn.primary{background:var(--g1);color:#0B1730;border-color:var(--g1);font-weight:600;box-shadow:0 8px 20px rgba(232,201,121,.14)}
+  .rec{display:flex;align-items:center;gap:11px;border:1px solid #2A4470;border-radius:12px;background:linear-gradient(90deg,#0B1730,#122145);
+    padding:11px 12px;min-height:56px;margin:0 0 12px;text-align:left}
+  .rec .tx{flex:1 1 auto;min-width:0}
+  .rec .tx b{display:block;font-size:13px;color:#EAF1FB;font-weight:500;margin:0 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec .tx span{font-size:12px;color:#A9BAD4;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .rec .tag{flex:0 0 auto;font-size:12px;border:1px solid var(--gb);border-radius:999px;padding:2px 8px;color:var(--g1)}
+  .card{border:1px solid #2A4470;border-radius:12px;background:rgba(18,33,69,.78);padding:14px;margin:0 0 12px}
+  .card-t{font-size:14px;letter-spacing:.1em;color:#DCE6F5;margin:0 0 10px;font-weight:500}
+  .hint{font-size:13px;line-height:1.6;color:#A9BAD4}
+  .meta{font-size:12px;color:#A9BAD4;font-family:ui-monospace,Menlo,Consolas,monospace;margin-top:8px;word-break:break-all}
+  .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;min-height:64px;padding:4px;border-top:1px solid #34507A;
+    background:linear-gradient(180deg,#0B1730,#07101F)}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-size:12px;color:#A9BAD4;border-radius:12px}
+  .tab .ic{font-size:19px;line-height:1}
+  .tab.on{color:var(--g2)}
+  .tab.on::after{content:'';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:20px;height:3px;border-radius:2px;background:var(--g1);box-shadow:0 0 8px rgba(232,201,121,.55)}
+  /* ── 方案 C：收敛 + 观感统一（单一圆角/间距/字号/金色阶梯） ── */
+  .phone.c .pwa-title{color:var(--g2);letter-spacing:.1em;text-shadow:0 0 18px rgba(232,201,121,.26)}
+  .phone.c .card-t{color:var(--g1)}
+  .phone.c .hero-stage{border-radius:16px;padding:20px 16px 18px;margin-bottom:12px}
+  .phone.c .card{border-radius:16px;padding:16px}
+  .phone.c .btn{border-radius:12px}
+  .phone.c .btn:not(.primary){min-height:44px;font-size:14px}
+  .phone.c .rec{border-radius:12px}
+  .phone.c .cardface,.phone.c .mini{border-radius:6px;border-color:var(--g1)}
+  .phone.c .cardface::after,.phone.c .mini::after{border-color:var(--gb)}
+  .phone.c .cap i,.phone.c .mini-cap i{font-size:12px}
+  .phone.c .rec .tx b{font-size:14px}
+  .phone.c .hint{font-size:14px;line-height:1.75}
+  .phone.c .pwa-sub,.phone.c .rs-t{font-size:12px}
+  /* ── 表格 / 说明 ── */
+  table{width:100%;max-width:940px;margin:18px auto 0;border-collapse:collapse;font-size:12.5px}
+  th,td{border:1px solid #20365B;padding:8px 10px;text-align:left;vertical-align:top;line-height:1.7}
+  th{color:var(--gold);font-weight:600;background:#0E1B36}
+  td code{color:#F5E1A8;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  td.ask{color:#F5E1A8}
+  .note{font-size:12px;color:var(--mut);line-height:1.9;max-width:860px;margin:20px auto 0;border-top:1px dashed var(--line);padding-top:14px}
+  .note b{color:var(--gold2);font-weight:600}
+  .acc{display:flex;gap:8px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+  .acc button{background:#122145;border:1px solid var(--line);color:var(--mut);padding:8px 14px;border-radius:18px;font-size:12.5px;cursor:pointer;min-height:44px;font-family:inherit}
+  .acc button.on{border-color:var(--gold);color:var(--gold2)}
+  ul.delta{max-width:860px;margin:18px auto 0;font-size:12.5px;line-height:1.9;color:var(--mut);padding-left:20px}
+  ul.delta b{color:var(--gold2);font-weight:600}
+</style>
+</head><body>
+<div class='wrap'>
+  <div class='top'>
+    <h1>星谕 · 样式收敛三方案</h1>
+    <p>现状：13 段 CSS 模板字符串拼进一个 &lt;style&gt;，同一选择器在 UI / LAYOUT_B / APP_SPEC / DIRECTION_A 多层重复覆盖，<br>优先级完全靠注入顺序决定。下面三套方案回答同一个问题：<b>收敛到什么程度</b>。手机 mock 按当前最终生效值还原（360px 档）。</p>
+  </div>
+  <div class='tabs'>
+    <button class='active' data-p='pa'>A 单层扁平（零观感变化）</button>
+    <button data-p='pb'>B 语义 token 化（零观感变化 + 可换 accent）</button>
+    <button data-p='pc'>C 收敛 + 观感统一（有可见变化）</button>
+  </div>
+
+  <!-- ══ 方案 A ══ -->
+  <div class='panel active' id='pa'>
+    <div class='h2'>A · 单层扁平：13 段合并为 1 段，最终值一字不改</div>
+    <div class='desc'>把 UI / SHELL / LAYOUT_B / APP_SPEC / SPREAD_A / MOBILE_POLISH / CEREMONY / BRAND / DIRECTION_A / GILDED 里重复的选择器各留一条，<br>保留今天实际生效的那个值；PartnerTab 自带的第 13 段并入同一链。目标：渲染像素不变，源码从 13 层降到 1 层。</div>
+    <div class='phones'>
+      <div class='ph-col'>
+        <div class='ph-label'>现状 · 13 段叠加</div>
+        <div class='ph-sub'>app.jsx:175 拼接 13 个模板<br>PartnerTab 另挂 1 个 &lt;style&gt;</div>
+        <div class='bars'><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i><i class='on'></i></div>
+        <div class='phone js-phone' data-accent='gold'></div>
+      </div>
+      <div class='ph-col'>
+        <div class='ph-label'>A · 1 段扁平</div>
+        <div class='ph-sub'>同一组最终值，只留一条声明<br>观感应当完全一致</div>
+        <div class='bars'><i class='on'></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class='phone js-phone' data-accent='gold'></div>
+      </div>
+    </div>
+    <table>
+      <tr><th>选择器</th><th>现状叠加来源（theme.js 行号）</th><th>今天最终生效值</th><th>A 收敛后取值</th><th>需人判断</th></tr>
+      <tr><td><code>.pwa-btn.primary</code></td><td>UI:62 银白 / LAYOUT_B:234 金 / DIRECTION_A:446 金+48px+投影</td><td>金 #E8C979 · 48px · 圆角 14 · 投影</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>.pwa-deck</code> 列数</td><td>UI:176 三列 / LAYOUT_B:236 四列 / APP_SPEC:292 二列（≥400px 三列）/ DIRECTION_A:457 gap 10</td><td>二列，≥400px 三列，gap 10px</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>.pwa-title</code></td><td>UI:53 21px 银 / LAYOUT_B:211 17px 金 / APP_SPEC:275 22px 银</td><td>22px · .06em · 银 #EAF1FB</td><td>同左</td><td class='ask'>是：标题银白 vs 品牌金</td></tr>
+      <tr><td><code>.pwa-card-t</code></td><td>UI:58 13px #DCE6F5 / APP_SPEC:277 14px / DIRECTION_A:435 hero 内改金</td><td>14px · #DCE6F5（主舞台内 #F5E1A8）</td><td>同左</td><td class='ask'>是：卡片标题是否统一金</td></tr>
+      <tr><td><code>.pwa-tab.on</code></td><td>SHELL:39 银 / LAYOUT_B:241 金 / APP_SPEC:268 指示条 / DIRECTION_A:466 #F5E1A8+光晕</td><td>#F5E1A8 + 20×3 金条带光晕</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>.pwa-chip</code></td><td>UI:75 / APP_SPEC:285 / DIRECTION_A:454</td><td>44px · 圆角 999 · 选中金</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>.pwa-rec</code></td><td>UI:191 / LAYOUT_B:238 / DIRECTION_A:458</td><td>渐变底 · 圆角 12 · min-height 56</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>.pwa-nav</code></td><td>SHELL:32 / APP_SPEC:262 / DIRECTION_A:462</td><td>64px+安全区 · 渐变底 · 上边框 #34507A</td><td>同左</td><td>否</td></tr>
+      <tr><td><code>html,body</code></td><td>SHELL:23 / APP_SPEC:252（后者自称不写 body 实际写了）</td><td>APP_SPEC 覆盖 overscroll</td><td>合并为一条</td><td>否</td></tr>
+      <tr><td><code>MOBILE_POLISH</code> 裸选择器</td><td>theme.js:360-365 无 .layout-b 前缀</td><td>全局生效（含 ErrorBoundary 的 .pwa-root）</td><td>加前缀或并入 UI</td><td class='ask'>是：是否影响非 layout-b 场景</td></tr>
+      <tr><td><code>PartnerTab</code> 第 13 段</td><td>PartnerTab.jsx:10-57，两个 return 各挂一个 &lt;style&gt;</td><td>独立注入，与 theme.js 无关</td><td>并入单一链</td><td class='ask'>是：需确认无优先级依赖</td></tr>
+    </table>
+    <div class='note'><b>收益</b>：优先级不再靠拼接顺序，删层不会误伤观感，后续改样式不用数行号。<b>代价</b>：一次性大改 theme.js（当前 570 行），且「零观感变化」需要回归验证——静态阅读无法证明，只能量。<b>风险</b>：中。适合先做，因为它是 B 和 C 的地基。</div>
+  </div>
+
+  <!-- ══ 方案 B ══ -->
+  <div class='panel' id='pb'>
+    <div class='h2'>B · 语义 token 化：色值/圆角/间距/字号全部走变量</div>
+    <div class='desc'>在 A 的单层基础上，把现在散落的硬编码十六进制收成语义 token。默认观感与今天一致；<br>下面三个 accent 按钮只演示「换 3 个变量就能整体换色」的能力，<b>不是本次要做的设计</b>。</div>
+    <div class='acc'>
+      <button class='on' data-a='gold'>金（现状）</button>
+      <button data-a='silver'>银</button>
+      <button data-a='jade'>青瓷</button>
+    </div>
+    <div class='phones'><div class='ph-col'><div class='phone js-phone' id='phone-b' data-accent='gold'></div></div></div>
+    <table>
+      <tr><th>token</th><th>现值</th><th>用途</th><th>现状问题</th></tr>
+      <tr><td><code>--xy-gold</code></td><td>#E8C979</td><td>主金：描边 / 次要强调 / 选中</td><td>theme.js 内约 30 处硬编码</td></tr>
+      <tr><td><code>--xy-gold-hi</code></td><td>#F5E1A8</td><td>亮金：选中文字 / 大字标</td><td>同上</td></tr>
+      <tr><td><code>--xy-gold-dim</code></td><td>#6E6238</td><td>暗金：主舞台 / 按钮描边</td><td>同上</td></tr>
+      <tr><td><code>--xy-gold-a14</code></td><td>rgba(232,201,121,.14)</td><td>选中底色</td><td>多处 alpha 不同（.07/.12/.14/.16/.18）</td></tr>
+      <tr><td><code>--xy-ink</code> / <code>--xy-ink-2</code></td><td>#EAF1FB / #C6D4EA</td><td>正文 / 解读正文</td><td>—</td></tr>
+      <tr><td><code>--xy-mut</code></td><td>#9FB2D0 <b>或</b> #A9BAD4</td><td>辅助文字</td><td class='ask'>两个灰蓝并存，必须选一个</td></tr>
+      <tr><td><code>--xy-line</code></td><td>#2A4470 / #20365B / #34507A</td><td>描边</td><td class='ask'>三种描边蓝并存，必须选一个</td></tr>
+      <tr><td><code>--xy-bg-0..3</code></td><td>#07101F / #0B1730 / #122145 / #1A2E58</td><td>背景四层</td><td>同一层在不同段用了不同值</td></tr>
+      <tr><td><code>--xy-r-1</code> / <code>--xy-r-2</code></td><td>12 / 16</td><td>控件圆角 / 卡片圆角</td><td>现状混用 5/10/11/12/14/16/18/999</td></tr>
+      <tr><td><code>--xy-touch-1</code> / <code>-2</code></td><td>44 / 48</td><td>次要 / 主要触摸目标</td><td>现状 44/48/54/56 并存</td></tr>
+      <tr><td><code>--xy-fs-1..5</code></td><td>12 / 14 / 16 / 20 / 22</td><td>字号阶梯</td><td>现状含 9.5/10/10.5/11/11.5/13/15</td></tr>
+    </table>
+    <div class='note'><b>收益</b>：换肤/换 accent 变成改几个变量；硬编码色值从几十处降到一处；<code>--gf-*</code> 那套死变量可以彻底退役。<b>代价</b>：比 A 多一轮「同色不同名」的取舍（灰蓝、描边蓝、alpha 档位），每个都要你拍板。<b>风险</b>：中偏高——token 选错会全局偏色。<b>注意</b>：<code>TOKENS</code> 里现有的 30 个 <code>--dsw-alias-*</code> 是 DSH 宿主遗留，PWA 侧几乎不用，token 化时应一并决定保留还是删。</div>
+  </div>
+
+  <!-- ══ 方案 C ══ -->
+  <div class='panel' id='pc'>
+    <div class='h2'>C · 收敛 + 观感统一：借收敛把混用的阶梯收成一套</div>
+    <div class='desc'>在 A 的单层基础上，把现在各层各写一套的圆角 / 间距 / 字号 / 金色统一成单一阶梯。<br>这是三套里唯一<b>有可见变化</b>的方案，所以必须先看预览再落地。</div>
+    <div class='phones'>
+      <div class='ph-col'><div class='ph-label'>现状</div><div class='ph-sub'>圆角 5/12/14/18 混用 · 标题银白<br>主次按钮都 48px · 副标 10px</div><div class='phone js-phone' data-accent='gold'></div></div>
+      <div class='ph-col'><div class='ph-label'>C · 统一阶梯</div><div class='ph-sub'>圆角 6/12/16 · 标题金色<br>主 48 / 次 44 · 副标 12px</div><div class='phone js-phone c' data-accent='gold'></div></div>
+    </div>
+    <ul class='delta'>
+      <li><b>标题与卡片标题统一金色</b>：<code>.pwa-title</code> #EAF1FB → #F5E1A8；<code>.pwa-card-t</code> #DCE6F5 → #E8C979。现在主舞台里是金的、外面是银的，同一屏两种标题色。</li>
+      <li><b>圆角单一阶梯</b>：主舞台 / 卡片 16、按钮 / 记录行 12、牌面 6。现在是 18 / 12 / 14 / 12 / 5 五种。</li>
+      <li><b>间距单一阶梯</b>：块间距一律 12，卡片内边距 16。现在 12 / 14 / 16 / 18 混用。</li>
+      <li><b>触摸目标分级</b>：主按钮 48、次按钮 44（现在两者都 48，次按钮偏重）、chip 44、记录行 56、tab 54。</li>
+      <li><b>字号阶梯 12/14/16/20/22</b>：卡位副标 10 → 12、记录行标题 13 → 14、解读正文 13 → 14；<code>9.5px</code> 的解读来源标签一并提到 12。</li>
+      <li><b>金色收敛两级</b>：主金 #E8C979 + 亮金 #F5E1A8；牌面画框的 #D9B86A 改用主金，内框用暗金 #6E6238。</li>
+      <li><b>不动</b>：顶部品牌栏、主舞台星轨光晕、鎏金牌面画框与铆点、六宫格底栏、翻牌 3D 动画、reduced-motion 降级。</li>
+    </ul>
+    <div class='note'><b>收益</b>：同屏不再出现两种标题色 / 五种圆角；触摸目标有主次层级；字号全部 ≥12px。<b>代价</b>：观感会变（标题变金、次按钮变矮、圆角变紧），需要真机目视确认。<b>风险</b>：高——这是唯一动观感的方案。<b>建议</b>：若选 C，先只落「标题统一金色 + 字号 ≥12px」两条，其余等你真机看过再定。</div>
+  </div>
+
+  <div class='note'>
+    <b>三套共同的地基</b>：<code>theme.js</code> 从 13 段收敛为 1 段；<code>PartnerTab</code> 的 CSS 并入同一链；<code>MOBILE_POLISH</code> 的裸选择器加 <code>.layout-b</code> 前缀。<br>
+    <b>三套都不动</b>：确定性内核（<code>tarot-engine.js</code> / <code>corpus-tarot.js</code> / <code>prompt-tarot.js</code>）、<code>xingyu.pwa.archive.v1</code> 存档键与字段、Service Worker 逻辑、六 tab hash 路由、78 张牌面位图。<br>
+    <b>局限</b>：本预览是静态 mock，未接引擎，牌面用真实 <code>cards/*.webp</code>；我无法看图，渲染效果需你在浏览器或真机目视。
+  </div>
+</div>
+<script>
+function phoneHTML(){
+  var tabs=[['☾','今日',1],['✦','占卜',0],['❖','牌库',0],['▤','记录',0],['◇','对照',0],['⚙','设置',0]];
+  var nav='';
+  for(var i=0;i<tabs.length;i++){ nav+='<div class=\'tab\''+(tabs[i][2]?' on':'')+'><span class=\'ic\'>'+tabs[i][0]+'</span>'+tabs[i][1]+'</div>'; }
+  var deck='';
+  var ids=['major.01','wands.09','cups.01','swords.07','pentacles.04','major.17'];
+  var names=['魔术师','权杖九','圣杯一','宝剑七','星币四','星星'];
+  var subs=['大阿卡那','权杖','圣杯','宝剑','星币','大阿卡那'];
+  for(var j=0;j<ids.length;j++){ deck+='<div><div class=\'mini\'><img src=\'cards/'+ids[j]+'.webp\' alt=\'\'></div><div class=\'mini-cap\'><i>'+subs[j]+'</i>'+names[j]+'</div></div>'; }
+  return ''
+   +'<div class=\'app-bar\'><div class=\'brand-mark\'><div class=\'brand-cn\'>星谕</div><div class=\'brand-en\'>STAR ORACLE</div>'
+   +'<div class=\'brand-sig\'>离线 · 确定性 · <b>文化研习</b></div></div></div>'
+   +'<div class=\'main\'>'
+   +'<div class=\'pwa-title\'>今日指引</div>'
+   +'<div class=\'pwa-sub\'>12 月 10 日 · 周四 · 本地存档</div>'
+   +'<div class=\'hero-stage\'><div class=\'hero-kicker\'>✦ 今日一张</div>'
+   +'<div class=\'stage\'><div class=\'cardface\'><img src=\'cards/major.01.webp\' alt=\'\'></div>'
+   +'<div class=\'cap\'><i>大阿卡那</i><b>魔术师</b><span>创造 · 资源 · 主动</span></div></div></div>'
+   +'<div class=\'ritual-steps\'><div class=\'rs-step\'><div class=\'rs-n on\'>1</div><div class=\'rs-t\'>抽牌</div></div>'
+   +'<div class=\'rs-sep\'></div><div class=\'rs-step\'><div class=\'rs-n\'>2</div><div class=\'rs-t\'>翻牌</div></div>'
+   +'<div class=\'rs-sep\'></div><div class=\'rs-step\'><div class=\'rs-n\'>3</div><div class=\'rs-t\'>心情</div></div></div>'
+   +'<div class=\'filter\'><span class=\'chip on\'>全部</span><span class=\'chip\'>大阿卡那</span><span class=\'chip\'>权杖</span><span class=\'chip\'>圣杯</span></div>'
+   +'<div class=\'deck\'>'+deck+'</div>'
+   +'<div class=\'row\'><button class=\'btn primary\'>开始占卜</button><button class=\'btn\'>存入记录</button></div>'
+   +'<div class=\'rec\'><div class=\'tx\'><b>三张牌阵 · 过去 / 现在 / 未来</b><span>fp · 6131384f…</span></div><div class=\'tag\'>今日</div></div>'
+   +'<div class=\'card\'><div class=\'card-t\'>解读</div><div class=\'hint\'>正文 13px · 辅助 12px。此处仅示意字号与卡片内边距，不含真实解读。</div>'
+   +'<div class=\'meta\'>fp · sha256:6131384fed1d…</div></div>'
+   +'</div>'
+   +'<div class=\'nav\'>'+nav+'</div>';
+}
+var phones=document.querySelectorAll('.js-phone');
+for(var k=0;k<phones.length;k++){ phones[k].innerHTML=phoneHTML(); }
+var tabBtns=document.querySelectorAll('.tabs button');
+for(var m=0;m<tabBtns.length;m++){
+  tabBtns[m].addEventListener('click',function(){
+    for(var n=0;n<tabBtns.length;n++){ tabBtns[n].classList.remove('active'); }
+    var ps=document.querySelectorAll('.panel');
+    for(var q=0;q<ps.length;q++){ ps[q].classList.remove('active'); }
+    this.classList.add('active');
+    document.getElementById(this.getAttribute('data-p')).classList.add('active');
+  });
+}
+var accBtns=document.querySelectorAll('.acc button');
+for(var r=0;r<accBtns.length;r++){
+  accBtns[r].addEventListener('click',function(){
+    for(var s=0;s<accBtns.length;s++){ accBtns[s].classList.remove('on'); }
+    this.classList.add('on');
+    document.getElementById('phone-b').setAttribute('data-accent',this.getAttribute('data-a'));
+  });
+}
+</script>
+</body></html>

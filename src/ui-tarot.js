@@ -6,111 +6,6 @@
  * 结果态含：牌阵（按位置排列的牌卡，正逆位有视觉区分）、统计、解读、提示词导出、溯源、免责。
  */
 
-const FACE_CSS = `
-.gx-tarot{font-family:var(--dsw-font-body,inherit);color:var(--dsw-alias-label-primary)}
-.gx-seal{width:34px;height:34px;flex:0 0 34px;border-radius:4px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-base);display:flex;align-items:center;justify-content:center;font-family:var(--dsw-font-title,serif);font-size:19px;line-height:1;user-select:none}
-.gx-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.gx-title{margin:0;font-size:17px;font-weight:500;color:var(--dsw-alias-label-primary);letter-spacing:.02em}
-.gx-sub{margin:2px 0 0;font-size:12px;color:var(--dsw-alias-label-secondary)}
-.gx-head-meta{flex:0 0 auto;max-width:46%;text-align:right;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gx-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
-.gx-side{position:sticky;top:0;display:flex;flex-direction:column;gap:12px}
-.gx-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:14px 16px;min-width:0}
-.gx-card-title{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--dsw-alias-label-primary);display:flex;align-items:baseline;gap:8px}
-.gx-card-title i{margin-left:auto;font-style:normal;font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
-.gx-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.gx-field>label{font-size:11.5px;color:var(--dsw-alias-label-secondary)}
-.gx-field input,.gx-field select,.gx-field textarea{width:100%;box-sizing:border-box;padding:6px 8px;font-size:13px;font-family:inherit;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:5px;outline:none}
-.gx-field input:focus,.gx-field select:focus,.gx-field textarea:focus{border-color:var(--dsw-alias-brand-primary)}
-.gx-field textarea{min-height:60px;resize:vertical}
-.gx-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.gx-btn{padding:6px 14px;font-size:13px;font-family:inherit;border-radius:5px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);cursor:pointer;transition:background .12s ease}
-.gx-btn:hover{background:var(--dsw-alias-bg-layer-1)}
-.gx-btn-primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-bg-layer-1)}
-.gx-btn-primary:hover{opacity:.9;background:var(--dsw-alias-brand-primary)}
-.gx-side .gx-actions .gx-btn-primary{flex:1 1 auto}
-.gx-err{font-size:11.5px;color:var(--dsw-alias-state-error-primary);line-height:1.5}
-.gx-note{font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
-.gx-note code{font-size:11px;padding:0 3px;border-radius:3px;background:var(--dsw-alias-bg-layer-2)}
-.gx-empty{padding:48px 20px;text-align:center;color:var(--dsw-alias-label-secondary)}
-.gx-empty h3{margin:0 0 8px;font-size:14px;font-weight:500;color:var(--dsw-alias-label-primary)}
-.gx-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.gx-chip{padding:5px 12px;font-size:12px;font-family:inherit;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);cursor:pointer}
-.gx-chip:hover{border-color:var(--dsw-alias-brand-primary)}
-.gx-result{display:flex;flex-direction:column;gap:12px;min-width:0}
-.gx-spread{display:flex;flex-wrap:wrap;gap:10px}
-/* 牌卡 = 原创几何占位图形（零版权，符合 tarot.md §7）。
-   颜色/线宽/圆角/纹理全部走 --gf-* 卡组变量（deck-themes.js），
-   无卡组 class 时回退到「深蓝星图」原值，外观与旧版一致。 */
-.gx-card-slot{flex:1 1 150px;min-width:130px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);padding:10px 11px;min-width:0;position:relative}
-.gx-card-slot.reversed .gx-card-face{transform:rotate(180deg)}
-.gx-card-pos{font-size:10.5px;color:var(--dsw-alias-label-secondary);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gx-card-pos b{color:var(--dsw-alias-brand-primary);font-weight:500}
-.gx-card-face{border:1px solid var(--gf-frame,#5B82B8);border-radius:var(--gf-radius,6px);background:var(--gf-bg,#122145);background-image:var(--gf-tex,radial-gradient(circle at 20% 30%,rgba(220,230,245,.10) 0,transparent 2px),radial-gradient(circle at 75% 65%,rgba(220,230,245,.08) 0,transparent 1.5px));padding:6px;transition:transform .15s ease;box-shadow:inset 0 0 0 1px var(--gf-inner,#2A4470),0 0 0 1px var(--gf-edge,transparent),0 0 14px var(--gf-edge-glow,transparent)}
-.gx-face-svg{width:100%;height:auto;display:block}
-.gx-face-inner{stroke:var(--gf-inner,#2A4470);stroke-width:1;fill:none}
-.gx-face-num{fill:var(--gf-num,var(--gf-ink,#DCE6F5));font-family:var(--gf-font,"Songti SC","STSong","SimSun",serif);font-size:15px;letter-spacing:.05em}
-.gx-face-name{fill:var(--gf-name,#EAF1FB);font-family:var(--gf-font,"Songti SC","STSong","SimSun",serif);font-size:12px}
-.gx-face-elem{fill:var(--gf-ink,#DCE6F5);font-family:var(--gf-font,"Songti SC","STSong","SimSun",serif);font-size:9px;opacity:.85}
-.gx-face-line{fill:none;stroke:var(--gf-ink-stroke,var(--gf-ink,#DCE6F5));stroke-width:var(--gf-line,1.7);stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px var(--gf-glow,rgba(220,230,245,.35))) drop-shadow(0 0 7px var(--gf-glow2,transparent))}
-.gx-face-line.thin{stroke-width:1.3}
-.gx-face-dot{fill:var(--gf-ink,#DCE6F5);filter:drop-shadow(0 0 2px var(--gf-glow,rgba(220,230,245,.5)))}
-.gx-face-pipbg{fill:var(--gf-pip,rgba(220,230,245,.025));stroke:var(--gf-inner,#2A4470);stroke-width:.6}
-.gx-face-corner{fill:none;stroke:var(--gf-ink,#DCE6F5);stroke-width:1;opacity:.75}
-.gx-face-divider{stroke:var(--gf-frame,#5B82B8);stroke-width:.7;opacity:.8}
-/* 分隔线铆点：默认不可见（--gf-rivet 缺省 0），只有声明了该变量的卡组才显示 */
-.gx-face-rivet{fill:var(--gf-ink,#DCE6F5);opacity:var(--gf-rivet,0)}
-.gx-face-emblem{fill:var(--gf-emblem-bg,#0B1730);stroke:var(--gf-ink,#DCE6F5);stroke-width:.9}
-.gx-face-emblem-txt{fill:var(--gf-ink,#DCE6F5);font-family:var(--gf-font,"Songti SC","STSong","SimSun",serif);font-size:8px}
-.gx-face-name{font-size:11px}
-.gx-face-frame{stroke:var(--gf-frame,#5B82B8);stroke-width:2;fill:var(--gf-bg,#122145);fill-opacity:var(--gf-frame-opaque,1)}
-/* v2.6 方向 C「仪轨符记」：粗笔主体 + 仪式双环 + 数字牌环形计数刻痕。
-   色值只写在 .gx-face-* 类域内，不写 :root/body，不污染宿主 token。 */
-.gx-face-line.gx-face-bold{stroke-width:var(--gf-bold,2.6)}
-.gx-face-ring{fill:none;stroke:var(--gf-ring,var(--gf-ink,#DCE6F5));stroke-width:.8;opacity:var(--gf-ring-op,.28)}
-.gx-face-ring.faint{opacity:var(--gf-ring-faint,.13)}
-.gx-face-tick{stroke:var(--gf-tick,var(--gf-ink,#DCE6F5));stroke-width:2.1;stroke-linecap:round;filter:drop-shadow(0 0 2px var(--gf-glow,rgba(220,230,245,.45))) drop-shadow(0 0 6px var(--gf-glow2,transparent))}
-.gx-card-orient{font-size:10px;padding:1px 6px;border-radius:3px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);margin-top:6px;display:inline-block}
-.gx-card-orient.reversed{border-color:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-state-warn-primary)}
-.gx-card-tags{font-size:10.5px;color:var(--dsw-alias-label-secondary);line-height:1.5;margin-top:6px}
-.gx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.gx-stat{border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:8px 10px;background:var(--dsw-alias-bg-layer-2)}
-.gx-stat .k{font-size:10px;color:var(--dsw-alias-label-secondary)}
-.gx-stat .v{font-size:15px;color:var(--dsw-alias-label-primary);margin-top:2px;font-family:var(--dsw-font-title,serif)}
-.gx-table{width:100%;border-collapse:collapse;font-size:12px}
-.gx-table th{text-align:left;font-weight:500;color:var(--dsw-alias-label-secondary);padding:5px 8px;border-bottom:1px solid var(--dsw-alias-border-l1);white-space:nowrap}
-.gx-table td{padding:5px 8px;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-primary);vertical-align:top}
-.gx-item{padding:10px 0;border-bottom:1px solid var(--dsw-alias-border-l1)}
-.gx-item:last-child{border-bottom:none}
-.gx-item-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:var(--dsw-alias-label-primary);margin-bottom:4px;flex-wrap:wrap}
-.gx-item-text{margin:0;font-size:12.5px;line-height:1.75;color:var(--dsw-alias-label-primary);white-space:pre-wrap}
-.gx-item-basis{margin-top:5px;font-size:10.5px;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.gx-badge{font-size:10px;padding:1px 6px;border-radius:3px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-weight:400;white-space:nowrap}
-.gx-disclaimer{margin-top:14px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1);font-size:11px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
-.gx-meta{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
-.gx-toggle{font-size:11.5px;font-family:inherit;padding:0;border:none;background:none;color:var(--dsw-alias-brand-primary);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
-.gx-prov li{font-size:10.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
-.gx-prov li b{color:var(--dsw-alias-label-primary);font-weight:500}
-.gx-check{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;user-select:none}
-.gx-check input{accent-color:var(--dsw-alias-brand-primary);margin:0}
-.gx-prompt-out{margin-top:10px;border-top:1px solid var(--dsw-alias-border-l1);padding-top:10px}
-.gx-prompt-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.gx-prompt-stat{font-size:10.5px;color:var(--dsw-alias-label-secondary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-right:auto}
-.gx-prompt-copied{font-size:11px;color:var(--dsw-alias-state-success-primary)}
-.gx-prompt-text{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;white-space:pre-wrap;outline:none}
-.gx-prompt-text:focus-visible{border-color:var(--dsw-alias-brand-primary)}
-.gx-icon{display:inline-flex;align-items:center;justify-content:center}
-
-@media (max-width:1000px){
-  .gx-layout{grid-template-columns:minmax(0,1fr)}
-  .gx-side{position:static}
-}
-@media (prefers-reduced-motion:reduce){
-  .gx-card-face{transition:none}
-  .gx-btn{transition:none}
-}
-`;
-
 /* ===== 原创塔罗牌面（零版权占位语义图形，符合 calc/tarot.md §7）=====
    程序化 SVG：花色用通用几何（权杖/圣杯/宝剑/五芒星），大阿卡那按序号轮换
    母题，宫廷牌用抽象人形+冠冕，数字牌用点阵。绝不内嵌/复制受版权牌面插画。 */
@@ -389,7 +284,6 @@ function tarotFaceSvg(h, p) {
     h('circle',{cx:104,cy:153,r:1.5,className:'gx-face-rivet'}),
   ];
   return h('svg', {viewBox:'0 0 120 180',className:'gx-face-svg','aria-hidden':'true'},
-    gxGoldDefs(h),
     h('rect', {x:4,y:4,width:112,height:172,rx:6,className:'gx-face-frame'}),
     h('rect', {x:9,y:9,width:102,height:162,rx:3,className:'gx-face-inner'}),
     h('circle', {cx:60,cy:92,r:43,className:'gx-face-ring faint'}),
@@ -407,50 +301,6 @@ function tarotFaceSvg(h, p) {
   );
 }
 
-/** 金属线描用的竖向渐变（仅声明了 --gf-ink-stroke 的卡组会引用，缺省时不生效）。
-    userSpaceOnUse 覆盖整张 120×180 画布，所以线条自上而下走「暗金→亮金→暗金」，有金属反光感。 */
-function gxGoldDefs(h) {
-  const stops = [
-    [0, '#8A6B2A'], [0.28, '#F3DC9C'], [0.5, '#C9A24A'], [0.72, '#F7E7B0'], [1, '#7E6127'],
-  ];
-  return h('defs', null,
-    h('linearGradient', { id: 'gx-face-gold', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 180 },
-      stops.map((s) => h('stop', { key: s[0], offset: s[0], stopColor: s[1] }))));
-}
-
-/** 牌背（翻牌前显示）：与牌面同尺寸同框线，中央星芒 + 四角角饰，纯几何零版权。 */
-function tarotCardBackSvg(h) {
-  const rays = [];
-  for (let i = 0; i < 8; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 4;
-    const r1 = i % 2 === 0 ? 30 : 20;
-    rays.push(h('line', {
-      x1: (60 + 8 * Math.cos(a)).toFixed(1), y1: (90 + 8 * Math.sin(a)).toFixed(1),
-      x2: (60 + r1 * Math.cos(a)).toFixed(1), y2: (90 + r1 * Math.sin(a)).toFixed(1),
-      className: 'gx-face-line gx-face-bold',
-    }));
-  }
-  return h('svg', { viewBox: '0 0 120 180', className: 'gx-face-svg', 'aria-hidden': 'true' },
-    gxGoldDefs(h),
-    h('rect', { x: 4, y: 4, width: 112, height: 172, rx: 6, className: 'gx-face-frame' }),
-    h('rect', { x: 9, y: 9, width: 102, height: 162, rx: 3, className: 'gx-face-inner' }),
-    h('path', { d: 'M9,16 L9,9 L16,9', className: 'gx-face-corner' }),
-    h('path', { d: 'M104,9 L111,9 L111,16', className: 'gx-face-corner' }),
-    h('path', { d: 'M9,164 L9,171 L16,171', className: 'gx-face-corner' }),
-    h('path', { d: 'M104,171 L111,171 L111,164', className: 'gx-face-corner' }),
-    h('circle', { cx: 60, cy: 90, r: 36, className: 'gx-face-ring' }),
-    h('circle', { cx: 60, cy: 90, r: 5, className: 'gx-face-dot' }),
-    h('g', null, rays),
-    h('line', { x1: 16, y1: 34, x2: 104, y2: 34, className: 'gx-face-divider' }),
-    h('circle', { cx: 16, cy: 34, r: 1.5, className: 'gx-face-rivet' }),
-    h('circle', { cx: 104, cy: 34, r: 1.5, className: 'gx-face-rivet' }),
-    h('line', { x1: 16, y1: 146, x2: 104, y2: 146, className: 'gx-face-divider' }),
-    h('circle', { cx: 16, cy: 146, r: 1.5, className: 'gx-face-rivet' }),
-    h('circle', { cx: 104, cy: 146, r: 1.5, className: 'gx-face-rivet' }),
-    h('circle', { cx: 20, cy: 20, r: 2, className: 'gx-face-dot' }),
-    h('circle', { cx: 100, cy: 160, r: 2, className: 'gx-face-dot' }),
-  );
-}
 
 const SPREAD_PRESETS = [
   { id: 'single', k: 1, label: '单张指引' },
@@ -485,10 +335,8 @@ function errText(e) {
 }
 
 export {
-  FACE_CSS,
   tarotFaceSvg,
   tarotCardName,
-  tarotCardBackSvg,
   TAROT_ROMAN,
   TAROT_MAJOR_NAMES,
   TAROT_SUIT_NAMES,

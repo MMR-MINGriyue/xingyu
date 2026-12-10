@@ -11,10 +11,12 @@
  * 牌义来源只存 rule id / 短标签 / 出处（由引擎写入 Chart.data.positions），
  * 本层只把这些既得字段转述成可复核的结构说明。
  *
- * 文案口径 v2（B 档·自然读感）：去掉「逆位流取值为 0」「引用 id 为」
- * 「cardId 前缀」「同一 seed 重算」等面向开发者的技术腔，改为读者视角的
- * 自然表述；并给每条补 title（此前 13 条 title 全空，APP 里只剩序号）。
- * 事实字段（牌名/关键词/元素/数值/指纹/basis）一个不少，仅改「怎么说」。
+ * 文案口径 v3（精简·全中文）：
+ *  - 条目合并：位置条与逐牌条合成一条、统计四条合成一条、边界说明并入牌阵概览，
+ *    单张 / 三张 / 十字阵由 9 / 13 / 27 条降为 3 / 5 / 12 条；
+ *  - 「可复现性」不再占正文条目，改为界面里默认折叠的「核对信息」（种子 + 指纹）；
+ *  - 依据行改用中文（item.basisCn），英文 step / ruleId 仍保留在 item.basis 供导出提示词核对；
+ *  - 事实字段（牌名/关键词/元素/数值/指纹/basis）一个不少，只改「怎么说」与「说几条」。
  */
 
 const DISCLAIMER_ID = 'guanxiang.disclaimer.base';
@@ -90,6 +92,25 @@ const SUIT_GLOSS = {
   wands: '权杖属火', cups: '圣杯属水', swords: '宝剑属风', pentacles: '星币属土',
 };
 
+/**
+ * 依据（basis）的中文说法：界面只给读者看中文，英文 step / ruleId 仍保留在
+ * item.basis 里供导出提示词与溯源核对，两者一一对应，不丢信息。
+ */
+const BASIS_CN = {
+  'tarot.input.normalize': '输入规整',
+  'tarot.rng.init': '随机种子',
+  'tarot.spread.resolve': '牌阵规则',
+  'tarot.draw.positions': '抽牌位置',
+  'tarot.reversal': '正逆位规则',
+  'tarot.corpus.lookup': '牌义查表',
+  'tarot.statistics': '数量统计',
+  'tarot.visualTokens': '牌面要素',
+};
+function basisCn(b) {
+  if (BASIS_CN[b]) return BASIS_CN[b];
+  return /^corpus\./i.test(b) ? '规则库释义' : b;
+}
+
 function interpretTarot(chart, opts) {
   const options = opts || {};
   const lens = options.lens || 'structure';
@@ -110,6 +131,8 @@ function interpretTarot(chart, opts) {
       id,
       text,
       basis: bs,
+      /* 界面展示用中文依据；去重后保持出现顺序 */
+      basisCn: bs.map(basisCn).filter((v, i, arr) => arr.indexOf(v) === i),
       source: 'rule',
       ruleId: 'tarot.interpret.' + id.replace(/^tarot\./, '') + '@v1',
       disclaimerId: DISCLAIMER_ID,
@@ -126,112 +149,63 @@ function interpretTarot(chart, opts) {
 
   const inLens = (name) => lens === 'structure' || lens === name;
 
-  /* ── 牌阵与位置 ─────────────────────────────────────────────────── */
+  /* ── 牌阵概览（含边界说明；原先「可复现性」一条移到界面折叠的核对信息里） ── */
   if (inLens('positions')) {
     const spreadLabel = SPREAD_NAMES[spread.id] || spread.id || '—';
     const k = spread.k == null ? positions.length : spread.k;
     push(
       'tarot.spread.overview',
       `这次用「${spreadLabel}」牌阵，共 ${k} 个位置：${positions.map((p) => p.name).join('、')}。` +
-        `牌阵只安排每个位置的含义，不会改变抽出来的牌——牌是随机抽的，位置是事先定好的。`,
-      ['tarot.spread.resolve', 'corpus.tarot.spreads.v1'],
+        `牌阵只安排每个位置的含义，不会改变抽出来的牌。` +
+        `这里只呈现牌名、元素、正逆位和数量这些可核对的信息，不判吉凶、不预言事件，也不替你做决定。` +
+        `正位、逆位只是牌面朝向，不代表结果好坏。`,
+      ['tarot.spread.resolve', 'tarot.visualTokens', 'corpus.tarot.spreads.v1', 'corpus.tarot.boundary.v1'],
       { title: '牌阵概览' },
     );
+  }
 
+  /* ── 每个位置一条：位置含义 + 牌名 + 正逆位 + 关键词 + 元素气质 ──
+     位置条与逐牌条合并（原每张牌两条 → 一条）；「逐牌」视角只显示这组条目。 */
+  if (inLens('positions') || inLens('cards')) {
     for (const p of positions) {
+      const pose = p.orientation === 'reversed' ? '逆位' : '正位';
+      const kws = (p.keywords || []).length ? `带着「${p.keywords.join('、')}」的意味，` : '';
       push(
         'tarot.position.' + p.index + '.' + p.meaningTag,
-        `${MEANING_TAG_GLOSS[p.meaningTag] || '这一位'}，出现的是 ${cardName(p.cardId)}` +
-          `（${p.orientation === 'reversed' ? '逆位' : '正位'}）。` +
-          `它带着「${(p.keywords || []).join('、')}」的意味，属${ELEM_CN[p.element] || p.element}元素。`,
-        ['tarot.draw.positions', 'tarot.corpus.lookup', 'corpus.tarot.meanings.v1'],
+        `${MEANING_TAG_GLOSS[p.meaningTag] || '这一位'}：${cardName(p.cardId)}（${pose}），` +
+          `${kws}属${ELEM_CN[p.element] || p.element}元素——${ELEMENT_GLOSS[p.element] || ''}。`,
+        ['tarot.draw.positions', 'tarot.corpus.lookup', 'tarot.reversal',
+          'corpus.tarot.meanings.v1', 'corpus.tarot.orientation.v1'],
         { title: `${p.name} · ${cardName(p.cardId)}` },
       );
     }
   }
 
-  /* ── 逐牌结构说明 ───────────────────────────────────────────────── */
-  if (inLens('cards')) {
-    for (const p of positions) {
-      const pose = p.orientation === 'reversed' ? '逆位' : '正位';
-      push(
-        'tarot.card.' + p.index,
-        `${ELEMENT_GLOSS[p.element] || ''}；${cardName(p.cardId)}${pose}，` +
-          `就是这份气质以${ORIENTATION_POSE[p.orientation] || '正向'}姿态呈现。` +
-          `${ORIENTATION_GLOSS[p.orientation] || ''}。出处：${p.corpusRef}。`,
-        ['tarot.corpus.lookup', 'corpus.tarot.meanings.v1', 'corpus.tarot.orientation.v1'],
-        { title: `关于${cardName(p.cardId)}` },
-      );
-    }
-  }
-
-  /* ── 正逆位 ─────────────────────────────────────────────────────── */
+  /* ── 结构统计（原正逆位/大阿卡那/花色/元素四条合成一条） ── */
   if (inLens('statistics')) {
+    const n = positions.length;
     const rev = positions.filter((p) => p.orientation === 'reversed').length;
     const noReversed = snapshot.effectiveReversed === false || snapshot.allowReversed === false;
-    push(
-      'tarot.orientation.summary',
-      `${positions.length} 张牌里，${rev} 张逆位、${positions.length - rev} 张正位。` +
-        `${noReversed ? '这次没有开启逆位，所以每张都正着出现。' : ''}` +
-        `${ORIENTATION_GLOSS.upright}。`,
-      ['tarot.reversal', 'corpus.tarot.orientation.v1'],
-      { title: '正逆位' },
-    );
-
-    push(
-      'tarot.stats.major',
-      `${positions.length} 张牌里有 ${stats.majorCount == null ? '—' : stats.majorCount} 张大阿卡那，` +
-        `占 ${stats.majorRatio == null ? '—' : stats.majorRatio}。` +
-        `这只是数量统计，不代表这趟解读「更重要」。`,
-      ['tarot.statistics', 'corpus.tarot.statistics.v1'],
-      { title: '大阿卡那' },
-    );
-
     const sc = stats.suitCounts || {};
     const suitsWithCards = Object.keys(SUIT_GLOSS).filter((s) => (sc[s] || 0) > 0);
     const suitsText = suitsWithCards.length
       ? suitsWithCards.map((s) => `${SUIT_NAMES[s]} ${sc[s]} 张`).join('、')
-      : '各花色都没有';
-    push(
-      'tarot.stats.suits',
-      `花色上，${suitsText}；${suitsWithCards.map((s) => SUIT_GLOSS[s]).join('、') || '四花色均未见'}。` +
-        `大阿卡那不参与花色统计。`,
-      ['tarot.statistics', 'corpus.tarot.suit.v1'],
-      { title: '花色分布' },
-    );
-
+      : '四花色均未见';
     const ec = stats.elementCounts || {};
     const elemsWithCards = Object.keys(ELEMENT_GLOSS).filter((e) => (ec[e] || 0) > 0);
     const elemsText = elemsWithCards.length
-      ? elemsWithCards.map((e) => `${ELEM_CN[e]}${ec[e]}`).join('、')
-      : '各元素都没有';
+      ? elemsWithCards.map((e) => `${ELEM_CN[e]} ${ec[e]}`).join('、')
+      : '各元素均未见';
     push(
-      'tarot.stats.elements',
-      `元素上，${elemsText}。${elemsWithCards.map((e) => ELEMENT_TRAIT[e]).join('、') || '牌面暂未呈现元素倾向'}。` +
-        `这只是结构描述。`,
-      ['tarot.statistics', 'corpus.tarot.element.v1'],
-      { title: '元素分布' },
+      'tarot.stats.summary',
+      `${n} 张牌里 ${rev} 张逆位、${n - rev} 张正位${noReversed ? '（本次未开启逆位）' : ''}；` +
+        `大阿卡那 ${stats.majorCount == null ? '—' : stats.majorCount} 张；花色 ${suitsText}；元素 ${elemsText}。` +
+        `以上只是数量统计，不代表倾向或吉凶。`,
+      ['tarot.statistics', 'tarot.reversal', 'corpus.tarot.statistics.v1',
+        'corpus.tarot.suit.v1', 'corpus.tarot.element.v1', 'corpus.tarot.orientation.v1'],
+      { title: '结构统计' },
     );
   }
-
-  /* ── 溯源与边界 ─────────────────────────────────────────────────── */
-  push(
-    'tarot.meta.replay',
-    `这次用固定种子 ${d.seed == null ? '—' : d.seed} 抽牌（算法 ${meta.rngVersion || '—'}），` +
-      `只要种子和版本不变，重抽会得到一模一样的结果。` +
-      `盘面指纹 ${meta.chartHash || '—'}；若两次指纹不同，会标出「重放差异」，不会悄悄替换。`,
-    ['tarot.input.normalize', 'tarot.rng.init', 'corpus.tarot.replay.v1'],
-    { title: '可复现性' },
-  );
-
-  push(
-    'tarot.meta.boundary',
-    '这里只呈现牌阵、牌名、元素、正逆位和数量这些可核对的信息，' +
-      '不判吉凶、不预言事件、不涉及健康财务，也不替你做决定。' +
-      '不同流派对牌义和元素归属有分歧，这里只给可复核的部分。',
-    ['tarot.visualTokens', 'corpus.tarot.boundary.v1'],
-    { title: '边界说明' },
-  );
 
   return {
     items,

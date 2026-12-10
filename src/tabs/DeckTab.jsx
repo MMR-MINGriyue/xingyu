@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { DECK, KEYWORD_TAGS, lookupMeaning } from '../tarot-engine.js';
 import { TAROT_ELEM_CN } from '../ui-tarot.js';
 import { faceUrl } from '../faces.js';
-import { h, CardSlot, cardTitle } from '../shared.js';
+import { h, CardSlot, cardTitle, useSheet, faceFallback } from '../shared.js';
 import { SUIT_FILTERS } from '../theme.js';
 
 /* ───────────────────────── 牌库 ───────────────────────── */
@@ -16,22 +16,8 @@ export default function DeckTab() {
   }), [filter]);
 
   const detail = openId ? lookupMeaning(openId) : null;
-  // 弹层语义：系统返回键 / Esc 关闭（pushState 让 Android back 优先关弹层而非退出）
-  useEffect(() => {
-    if (!openId) return;
-    history.pushState({ sheet: openId }, '');
-    const onPop = () => setOpenId(null);
-    const onKey = (e) => { if (e.key === 'Escape') closeSheet(); };
-    window.addEventListener('popstate', onPop);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('popstate', onPop);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [openId]);
-  const closeSheet = () => {
-    if (history.state && history.state.sheet) history.back(); else setOpenId(null);
-  };
+  /* 关闭语义统一在 useSheet 里：遮罩、Esc、关闭按钮、系统返回键走同一条路径 */
+  const closeSheet = useSheet(openId, () => setOpenId(null));
 
   return h('div', null,
     h('h1', { className: 'pwa-title' }, '牌库'),
@@ -43,17 +29,19 @@ export default function DeckTab() {
       }, f.label))),
     h('div', { className: 'pwa-deck' },
       cards.map((c) => h(CardSlot, {
-        key: c.id, cardId: c.id, reversed: false, faceUp: true,
+        key: c.id, cardId: c.id, reversed: false, faceUp: true, lazy: true,
         keywords: KEYWORD_TAGS[c.id], onClick: () => setOpenId(c.id),
       }))),
     openId ? h('div', { className: 'pwa-detail', role: 'dialog', 'aria-modal': 'true',
-      'aria-label': '牌面详情', onClick: () => setOpenId(null) },
+      'aria-label': '牌面详情', onClick: closeSheet },
       h('div', { className: 'pwa-detail-in', onClick: (e) => e.stopPropagation() },
         h('div', { className: 'pwa-card-slot' },
           h('div', { className: 'gx-card-face' },
             h('img', {
               src: faceUrl(openId), className: 'gx-face-img', alt: cardTitle(openId),
-              onError: (e) => { e.currentTarget.style.display = 'none'; },
+              decoding: 'async',
+              /* 与牌库列表一致：图加载失败落 SVG 兜底，而不是留一块空白 */
+              onError: (e) => faceFallback(e, openId, false),
             }))),
         h('div', { style: { textAlign: 'center', fontSize: '17px', color: '#EAF1FB', margin: '0 0 4px', letterSpacing: '.1em' } },
           cardTitle(openId)),

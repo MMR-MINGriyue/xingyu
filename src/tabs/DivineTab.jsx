@@ -17,9 +17,12 @@ export default function DivineTab({ settings, saveEntry, go }) {
   const [revealed, setRevealed] = useState(0);
   const [saved, setSaved] = useState(false);
   const [lens, setLens] = useState('structure');
+  const [saveError, setSaveError] = useState('');
+  const [checkOpen, setCheckOpen] = useState(false);
   const timerRef = useRef(null);
 
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
+  /* 洗牌用的是 setTimeout：卸载（切 tab）时必须 clearTimeout，否则 900ms 后仍对已卸载组件 setState */
+  useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   const spread = SPREAD_META[spreadId];
 
@@ -27,24 +30,31 @@ export default function DivineTab({ settings, saveEntry, go }) {
   const autosave = (c, rd) => {
     if (!c || !rd) return;
     const hash = c.data.meta.chartHash;
+    let ok = false;
     try {
       const dup = archive.listEntries('tarot').some((e) => e.chartHash === hash);
-      if (!dup) {
-        saveEntry({
+      if (dup) {
+        ok = true; // 同一盘面已在档，视为已存
+      } else {
+        /* saveEntry 落库失败返回 null（配额耗尽 / 无 localStorage）：不得谎报已存 */
+        ok = !!saveEntry({
           art: 'tarot', artLabel: '塔罗',
           title: question ? question.slice(0, 24) : `${spread.name}`,
           input: { question, spreadId, allowReversed: settings.allowReversed, randomSeed: settings.useSeed ? settings.seed : undefined },
           chartData: c.data, reading: rd, chartHash: hash,
         });
       }
-    } catch (_) { /* 存档失败不影响翻牌体验 */ }
-    setSaved(true);
+    } catch (_) { ok = false; /* 存档失败不影响翻牌体验，但必须如实告知 */ }
+    setSaved(ok);
+    setSaveError(ok ? '' : '未存入记录：本地存储已满或不可用，可稍后在下方重试。');
   };
 
   const startShuffle = () => {
-    setError(''); setSaved(false); setChart(null); setReading(null); setRevealed(0);
+    setError(''); setSaved(false); setSaveError(''); setChart(null); setReading(null); setRevealed(0);
     setStep('shuffle');
-    setTimeout(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       try {
         const c = computeTarot({
           question, spreadId, deckId: 'rws-1909',
@@ -84,25 +94,40 @@ export default function DivineTab({ settings, saveEntry, go }) {
   };
 
   const reset = () => {
-    setStep('pick'); setChart(null); setReading(null); setError(''); setRevealed(0); setSaved(false);
+    if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+    setStep('pick'); setChart(null); setReading(null); setError(''); setRevealed(0); setSaved(false); setSaveError('');
   };
 
   const doSave = () => {
     if (!chart || !reading) return;
-    saveEntry({
-      art: 'tarot', artLabel: '塔罗',
-      title: question ? question.slice(0, 24) : `${spread.name}`,
-      input: { question, spreadId, allowReversed: settings.allowReversed, randomSeed: settings.useSeed ? settings.seed : undefined },
-      chartData: chart.data, reading, chartHash: chart.data.meta.chartHash,
-    });
-    setSaved(true);
+    let ok = false;
+    try {
+      ok = !!saveEntry({
+        art: 'tarot', artLabel: '塔罗',
+        title: question ? question.slice(0, 24) : `${spread.name}`,
+        input: { question, spreadId, allowReversed: settings.allowReversed, randomSeed: settings.useSeed ? settings.seed : undefined },
+        chartData: chart.data, reading, chartHash: chart.data.meta.chartHash,
+      });
+    } catch (_) { ok = false; }
+    setSaved(ok);
+    setSaveError(ok ? '' : '未存入记录：本地存储已满或不可用。');
   };
+
+  const ceremonyIndex = step === 'pick' ? 0 : step === 'shuffle' ? 1 : step === 'reveal' ? 2 : 3;
+  const ceremonyLabels = ['选阵', '洗牌', '翻牌', '解读'];
+  const ceremonyBar = h('div', { className: 'ritual-steps', role: 'list', 'aria-label': '占卜步骤' },
+    ceremonyLabels.map((label, i) => h('div', { key: label, className: 'rs-step', role: 'listitem' },
+      h('span', { className: 'rs-n' + (i <= ceremonyIndex ? ' on' : '') }, String(i + 1)),
+      h('span', { className: 'rs-t' }, label),
+      i < ceremonyLabels.length - 1 ? h('span', { className: 'rs-sep', 'aria-hidden': 'true' }) : null)));
 
   return h('div', null,
     h('h1', { className: 'pwa-title' }, '占卜'),
     h('p', { className: 'pwa-sub' }, step === 'pick' ? '选一个牌阵' : step === 'shuffle' ? '洗牌中…' : step === 'reveal' ? '逐张翻牌' : '解读'),
+    ceremonyBar,
 
-    error ? h('div', { className: 'pwa-err' }, error) : null,
+    error ? h('div', { className: 'pwa-err', role: 'alert' }, error) : null,
+    saveError ? h('div', { className: 'pwa-err', role: 'alert' }, saveError) : null,
 
     step === 'pick' ? h('div', null,
       h('div', { className: 'pwa-card' },
@@ -135,7 +160,8 @@ export default function DivineTab({ settings, saveEntry, go }) {
     ) : null,
 
     (step === 'reveal' || step === 'done') && chart ? h('div', null,
-      h('div', { className: 'pwa-card' },
+      h('div', { className: 'pwa-card hero-stage' },
+        h('div', { className: 'hero-kicker' }, '星轨仪式 · 逐张揭示'),
         h('div', { className: 'pwa-card-t' },
           `${spread.name} · 已翻 ${revealed}/${chart.data.positions.length}`),
         /* A 仪式台：三张牌走 .sp-three（步骤圆点+鎏金连线），单张走 .sp-single（居中金晕），十字阵保持 .pwa-cross */
@@ -180,7 +206,7 @@ export default function DivineTab({ settings, saveEntry, go }) {
             reading.items.map((it, i) => h('div', { key: it.id || i, className: 'it' },
               h('div', { className: 't' }, it.title),
               h('div', { className: 'x' }, it.text),
-              it.basis && it.basis.length ? h('div', { className: 'b' }, '依据：' + it.basis.join(' · ')) : null,
+              it.basisCn && it.basisCn.length ? h('div', { className: 'b' }, '依据：' + it.basisCn.join(' · ')) : null,
             )),
           ),
         ),
@@ -188,7 +214,21 @@ export default function DivineTab({ settings, saveEntry, go }) {
           h('button', { className: 'pwa-btn primary', onClick: doSave, disabled: saved }, saved ? '已存入记录' : '存入记录'),
           h('button', { className: 'pwa-btn', onClick: reset }, '重新占卜'),
         ),
-        h('div', { className: 'pwa-meta' }, `盘面指纹 ${String(chart.data.meta.chartHash || '').slice(0, 32)}…`),
+        /* 指纹与种子从正文移出，默认折叠：想核对的人点开看，不想看的只读解读 */
+        h('button', {
+          type: 'button', className: 'pwa-chip', 'aria-expanded': checkOpen,
+          'aria-controls': 'pwa-check-info', onClick: () => setCheckOpen((v) => !v),
+        }, checkOpen ? '收起核对信息' : '查看核对信息'),
+        checkOpen
+          ? h('div', { id: 'pwa-check-info', style: { margin: '4px 0 12px' } },
+              h('div', { className: 'pwa-kv' }, h('span', null, '种子'),
+                h('b', null, chart.data.seed == null ? '（未固定，随机）' : String(chart.data.seed))),
+              h('div', { className: 'pwa-kv' }, h('span', null, '盘面指纹'),
+                h('b', null, String(chart.data.meta.chartHash || '—'))),
+              h('p', { className: 'pwa-hint' },
+                '同一组「问题 + 牌阵 + 种子」重新抽牌，会得到同一组牌与正逆位。'),
+            )
+          : null,
         h('p', { className: 'pwa-disc' }, DISCLAIMER_TEXT),
       ) : null,
     ) : null,

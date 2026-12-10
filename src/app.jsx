@@ -3,11 +3,8 @@ import { createRoot } from 'react-dom/client';
 import * as archive from './archive.js';
 
 import { h, loadJson, LS_SETTINGS } from './shared.js';
-import {
-  TOKENS, SHELL, UI, ARCHIVE_CSS, TABS, tabFromHash, LAYOUT_B, APP_SPEC, SPREAD_A, MOBILE_POLISH, CEREMONY_SHARE_CSS, BRAND_CSS,
-} from './theme.js';
+import { APP_CSS, TABS, tabFromHash } from './theme.js';
 import { BrandWordmark, BRAND_EN, BRAND_SIGNATURE } from './brand.jsx';
-import { FACE_CSS } from './ui-tarot.js';
 import { DISCLAIMER_TEXT, _internal as corpusInternal } from './corpus-tarot.js';
 const cardName = corpusInternal.cardName;
 
@@ -18,7 +15,10 @@ import RecordsTab from './tabs/RecordsTab.jsx';
 import PartnerTab from './tabs/PartnerTab.jsx';
 import SettingsTab from './tabs/SettingsTab.jsx';
 
-/* App 外壳：路由 / settings / tick / nav。DECK_CSS 不再注入——AI 图不吃 CSS 变量。 */
+/* App 外壳：路由 / settings / tick / nav。
+   样式只有一条注入：theme.js 的单一 APP_CSS（原 13 段模板字符串已收敛合并，
+   每个选择器只留一条规则，优先级不再依赖拼接顺序）。
+   AI 牌面是位图不吃 CSS 变量，卡组皮肤变量已全部移除。 */
 
 /* ───────────────────────── 兜底组件 ───────────────────────── */
 class ErrorBoundary extends React.Component {
@@ -51,23 +51,16 @@ function InstallBanner() {
   );
 }
 
-/* ───────────────────────── 视觉A · 可复用仪式步骤组件 ─────────────────────────
-   CeremonySteps({ steps })：steps = [{ label, n? }]，渲染 ①②③ 鎏金连线步骤。
-   纯新增、不改 DivineTab；其内联 .sp-step 后续可换用本组件。
-   通过 window.__xingyuCeremonySteps 暴露给未来调用方。 */
-function CeremonySteps({ steps = [] }) {
-  return h('div', { className: 'cer-steps' },
-    steps.map((s, i) => h('div', { key: i, className: 'cer-step' },
-      h('span', { className: 'n' }, s.n != null ? String(s.n) : String(i + 1)),
-      h('div', { className: 't' }, s.label),
-    )),
-  );
-}
-if (typeof window !== 'undefined') window.__xingyuCeremonySteps = CeremonySteps;
-
 /* ───────────────────────── 视觉A · 星谕分享卡（DOM + 复制文案，无 canvas） ─────────────────────────
    ShareCard({ entry, onClose })：entry 为 archive 记录（可为空→占位）。
    免责声明角标固定显示；复制文案随卡内容一起带走 DISCLAIMER_TEXT。 */
+/* 分享文案取「第一张牌」那一条（牌阵概览太长、统计条无画面感）；旧存档回退到第一条 */
+function shareLine(d) {
+  const items = d.reading && Array.isArray(d.reading.items) ? d.reading.items.filter((it) => it && typeof it.text === 'string') : [];
+  const firstCard = items.find((it) => typeof it.id === 'string' && it.id.indexOf('tarot.position.') === 0) || items[0];
+  return (firstCard && firstCard.text) || (d.title || '一次安静的自我反思，从一张牌开始。');
+}
+
 function shareCaption(entry) {
   const d = entry || {};
   const data = d.chartData || {};
@@ -76,8 +69,7 @@ function shareCaption(entry) {
   const spreadId = (d.input && d.input.spreadId) || '';
   const spreadName = ({ single: '单张指引', 'three-card': '三张牌阵', 'celtic-cross': '凯尔特十字' })[spreadId] || spreadId || '星谕';
   const date = (d.createdAt || '').slice(0, 10) || '';
-  const line = (d.reading && Array.isArray(d.reading.items) && d.reading.items[0] && d.reading.items[0].text)
-    || (d.title || '一次安静的自我反思，从一张牌开始。');
+  const line = shareLine(d);
   return [
     '【星谕分享卡】',
     BRAND_EN + ' · ' + BRAND_SIGNATURE,
@@ -106,8 +98,7 @@ function ShareCard({ entry, onClose }) {
   const spreadId = (d.input && d.input.spreadId) || '';
   const spreadName = ({ single: '单张指引', 'three-card': '三张牌阵', 'celtic-cross': '凯尔特十字' })[spreadId] || spreadId || '星谕';
   const date = (d.createdAt || '').slice(0, 10) || '—';
-  const line = (d.reading && Array.isArray(d.reading.items) && d.reading.items[0] && d.reading.items[0].text)
-    || (d.title || '一次安静的自我反思，从一张牌开始。');
+  const line = shareLine(d);
 
   const copy = async () => {
     const text = shareCaption(entry);
@@ -128,7 +119,7 @@ function ShareCard({ entry, onClose }) {
         h('span', null, BRAND_EN),
       ),
       h('p', { className: 'share-line' }, line),
-      d.chartHash ? h('div', { className: 'share-hash' }, 'fp · ' + d.chartHash) : null,
+      d.chartHash ? h('div', { className: 'share-hash' }, '指纹 · ' + d.chartHash) : null,
       h('div', { className: 'share-disc' }, DISCLAIMER_TEXT),
       h('div', { className: 'share-badge' }, '✦ 星谕 · ' + DISCLAIMER_TEXT),
       h('div', { className: 'share-actions' },
@@ -143,7 +134,7 @@ function ShareCard({ entry, onClose }) {
 const scrollMemo = {};   // 切 tab 保留滚动位置：只记不渲染，不动各页 hook
 function App() {
   const [tab, setTab] = useState(tabFromHash);
-  const [settings, setSettings] = useState(() => loadJson(LS_SETTINGS, { allowReversed: true, useSeed: false, seed: '', deck: 'starblue' }));
+  const [settings, setSettings] = useState(() => loadJson(LS_SETTINGS, { allowReversed: true, useSeed: false, seed: '' }));
   const [tick, setTick] = useState(0);
   const mainRef = useRef(null);
   useLayoutEffect(() => {
@@ -157,6 +148,7 @@ function App() {
     return () => { window.removeEventListener('popstate', sync); window.removeEventListener('hashchange', sync); };
   }, []);
 
+  /* archive.subscribe() 返回解绑函数，箭头体直接返回它，React 把它当 cleanup 用（卸载时解绑） */
   useEffect(() => archive.subscribe(() => setTick((v) => v + 1)), []);
 
   /* 视觉A：分享卡开关与数据。新增 hook 追加在原 hook 之后，原顺序不变。 */
@@ -182,7 +174,8 @@ function App() {
   else body = h(SettingsTab, { settings, setSettings });
 
   return h('div', { className: 'pwa-root layout-b' },
-    h('style', null, TOKENS + FACE_CSS + ARCHIVE_CSS + UI + SHELL + LAYOUT_B + APP_SPEC + SPREAD_A + MOBILE_POLISH + CEREMONY_SHARE_CSS + BRAND_CSS),
+    h('style', null, APP_CSS),
+    h('header', { className: 'app-bar' }, h(BrandWordmark, null)),
     h('main', { className: 'pwa-main', key: tab, ref: mainRef, onScroll: (e) => { scrollMemo[tab] = e.currentTarget.scrollTop; } },
       h(InstallBanner, null),
       body,
@@ -202,5 +195,18 @@ function App() {
 createRoot(document.getElementById('root')).render(h(ErrorBoundary, null, h(App, null)));
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((e) => {
+      /* 注册失败不再静默：离线能力不可用时至少在控制台留下原因 */
+      console.warn('[星谕] Service Worker 注册失败，离线模式不可用：', e && e.message ? e.message : e);
+    });
+  });
+  /* SW 预缓存有个别牌面缺失时会 postMessage 过来，不能再吞掉 */
+  navigator.serviceWorker.addEventListener('message', (ev) => {
+    const d = ev && ev.data;
+    if (d && d.type === 'precache-incomplete') {
+      window.__xingyuPrecacheMissing = d.missing;
+      console.warn('[星谕] 离线预缓存不完整，缺失 ' + d.missing.length + ' 张牌面：', d.missing);
+    }
+  });
 }

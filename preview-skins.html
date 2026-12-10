@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星谕 · 视觉皮肤预览（收藏品质感）</title>
+<style>
+  :root{--navy:#07101F;--gold:#E8C979;--ink:#EAF1FB;--mut:#9FB2D0;--line:#2A4470}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--navy);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh;padding:28px 18px 60px}
+  .wrap{max-width:1080px;margin:0 auto}
+  .top{text-align:center;padding:10px 0 26px}
+  .top h1{font-size:24px;letter-spacing:.16em;color:var(--gold);font-weight:600}
+  .top p{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.7}
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+  .tabs button{background:#122145;border:1px solid var(--line);color:var(--mut);padding:10px 18px;border-radius:22px;font-size:14px;cursor:pointer;min-height:44px;transition:.2s}
+  .tabs button.active{background:linear-gradient(135deg,#E8C979,#F5E1A8);color:#0B1730;border-color:transparent;font-weight:700}
+  .panel{display:none;text-align:center}
+  .panel.active{display:block}
+  .preview-bg{background:#0B1730;border:1px solid var(--line);border-radius:18px;padding:26px 18px 30px;margin-bottom:18px}
+  .theme-name{font-size:17px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px}
+  .theme-desc{font-size:12px;color:var(--mut);line-height:1.8;margin-bottom:22px;max-width:640px;margin-left:auto;margin-right:auto}
+  .row{display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
+  .card{width:150px;height:228px;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+  .card .emblem{font-size:46px;line-height:1;margin-bottom:10px}
+  .card .cname{font-size:14px;letter-spacing:.12em;font-weight:600}
+  .card .cnum{font-size:10px;opacity:.7;margin-top:6px;letter-spacing:.2em}
+  .card .frame{position:absolute;inset:9px;border:1px solid currentColor;opacity:.45;border-radius:7px;pointer-events:none}
+  .card.back{background:#0A1730;border:2px solid var(--gold)}
+  .share{width:320px;max-width:100%;margin:0 auto;border-radius:14px;padding:20px;text-align:left;position:relative;overflow:hidden}
+  .share .sh-title{font-size:15px;letter-spacing:.1em;margin-bottom:12px;font-weight:700}
+  .share .sh-line{font-size:12px;line-height:1.9;opacity:.9}
+  .share .sh-foot{font-size:10px;margin-top:14px;opacity:.65;letter-spacing:.08em}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
+  .grid .mini{aspect-ratio:2/3;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(255,255,255,.18)}
+  .note{font-size:11px;color:var(--mut);line-height:1.8;margin-top:18px;max-width:680px;margin-left:auto;margin-right:auto;border-top:1px dashed var(--line);padding-top:14px}
+  .note b{color:var(--gold);font-weight:600}
+  /* ── 方案 A：鎏金典藏 ── */
+  .a .card{background:radial-gradient(circle at 30% 20%,#2A2418,#12100E 60%);color:#E8C979;border:1.5px solid #8A743E}
+  .a .card.back{background:repeating-linear-gradient(45deg,#12100E,#12100E 8px,#1A1610 8px,#1A1610 16px);color:#E8C979;border:2px solid #B69550}
+  .a .card.back .emblem{font-size:38px;color:#F5E1A8}
+  .a .share{background:linear-gradient(150deg,#1A1610,#0A0908);border:1px solid #8A743E;color:#EDE3C8}
+  .a .share .sh-title{color:#F5E1A8}
+  .a .grid .mini{background:#1A1610;color:#E8C979;border-color:#8A743E}
+  /* ── 方案 B：水墨典藏 ── */
+  .b .card{background:linear-gradient(160deg,#F7F3E9,#EFE6D2);color:#2B2B2B;border:1px solid #C4B69A}
+  .b .card .frame{border-color:#B9A88A}
+  .b .card.back{background:#EDE3CC;color:#3A2A1E;border:2px solid #B9A88A}
+  .b .share{background:linear-gradient(160deg,#FBF8EF,#EFE6D2);border:1px solid #C4B69A;color:#2B2B2B}
+  .b .share .sh-title{color:#1A1A1A}
+  .b .grid .mini{background:#F7F3E9;color:#2B2B2B;border-color:#C4B69A}
+  .b .preview-bg{background:#EFE9DA;border-color:#C4B69A}
+  /* ── 方案 C：星轨典藏 ── */
+  .c .card{background:radial-gradient(circle at 50% 0%,#1E3A6E,#0B1730 70%);color:#DCE6F5;border:1.5px solid #5B82B8}
+  .c .card.back{background:radial-gradient(circle at 50% 50%,#1E3A6E,#07101F 70%);color:#C9A24A;border:2px solid #7FA8E0}
+  .c .share{background:linear-gradient(150deg,#122145,#07101F);border:1px solid #5B82B8;color:#EAF1FB}
+  .c .share .sh-title{color:#F5E1A8}
+  .c .grid .mini{background:#122145;color:#DCE6F5;border-color:#5B82B8}
+  @media(max-width:560px){.card{width:120px;height:184px}.card .emblem{font-size:36px}.grid{grid-template-columns:repeat(3,1fr)}}
+  @media(prefers-reduced-motion:reduce){*{transition:none}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>星谕 · 视觉皮肤预览</h1><p>二期方向：纯视觉皮肤（换牌面质感 / 牌背 / 主题套装，<b>规则与牌义不变</b>）<br>以下 3 套为独立探索方案，均不改动现有代码与存档。点上方按钮切换查看。</p></div>
+<div class="tabs">
+<button class="active" onclick="sw('a',this)">A · 鎏金典藏</button>
+<button onclick="sw('b',this)">B · 水墨典藏</button>
+<button onclick="sw('c',this)">C · 星轨典藏</button>
+</div>
+
+<div class="panel a active" id="p-a"><div class="preview-bg">
+<div class="theme-name">A · 鎏金典藏 GILDED ARCHIVE</div>
+<div class="theme-desc">近黑底 + 烫金线描 + 菱格暗纹，牌面如博物馆藏金属浮雕。延长现有「鎏金密仪」卡组的质感语言，做成可收藏的金属牌套装。</div>
+<div class="row">
+<div class="card"><div class="frame"></div><div class="emblem">✦</div><div class="cname">愚者</div><div class="cnum">MAJOR · 0</div></div>
+<div class="card"><div class="frame"></div><div class="emblem">☾</div><div class="cname">月亮</div><div class="cnum">MAJOR · XVIII</div></div>
+<div class="card back"><div class="emblem">✧</div><div class="cname">牌背</div><div class="cnum">STAR ORACLE</div></div>
+</div>
+<div class="share"><div class="sh-title">✦ 今日指引 · 星谕</div><div class="sh-line">牌阵：单张指引<br>牌面：愚者（正位）<br>解读：新的开始，带着轻装上阵的勇气。<br>离线 · 确定性 · 文化研习</div><div class="sh-foot">星谕 STAR ORACLE · 截图即分享</div></div>
+</div><div class="grid">
+<div class="mini">✦</div><div class="mini">☾</div><div class="mini">✧</div><div class="mini">⚚</div><div class="mini">☉</div><div class="mini">♄</div><div class="mini">♃</div><div class="mini">☿</div>
+</div>
+<div class="note"><b>落地评估</b>：成本 低–中（现有 gilded 主题已具雏形，主要是补牌背纹样与分享卡皮肤）；与品牌字标「星谕 STAR ORACLE」同源；风险最低。<br><b>不变</b>：牌 id / 牌数 / 牌义 / chartHash / 存档键 / 六路由 / 离线逻辑。</div></div>
+
+<div class="panel b" id="p-b"><div class="preview-bg">
+<div class="theme-name">B · 水墨典藏 INK ARCHIVE</div>
+<div class="theme-desc">宣纸底 + 墨线 + 宋楷 + 直角装帧，像一套线装古籍卡牌。把「水墨宣纸」卡组升级为可陈列的文化收藏品，强调东方纸质触感。</div>
+<div class="row">
+<div class="card"><div class="frame"></div><div class="emblem">✦</div><div class="cname">愚者</div><div class="cnum">大阿卡纳 · 零</div></div>
+<div class="card"><div class="frame"></div><div class="emblem">☾</div><div class="cname">月亮</div><div class="cnum">大阿卡纳 · 十八</div></div>
+<div class="card back"><div class="emblem">✧</div><div class="cname">牌背</div><div class="cnum">星谕</div></div>
+</div>
+<div class="share"><div class="sh-title">✦ 今日指引 · 星谕</div><div class="sh-line">牌阵：单张指引<br>牌面：愚者（正位）<br>解读：新的开始，带着轻装上阵的勇气。<br>离线 · 确定性 · 文化研习</div><div class="sh-foot">星谕 STAR ORACLE · 截图即分享</div></div>
+</div><div class="grid">
+<div class="mini">✦</div><div class="mini">☾</div><div class="mini">✧</div><div class="mini">⚚</div><div class="mini">☉</div><div class="mini">♄</div><div class="mini">♃</div><div class="mini">☿</div>
+</div>
+<div class="note"><b>落地评估</b>：成本 低–中（现有 inkwash / parchment 主题可延展，需补纸纹与装帧细节）；文化质感强，适合做「东方典藏」套装。<br><b>不变</b>：牌 id / 牌数 / 牌义 / chartHash / 存档键 / 六路由 / 离线逻辑。</div></div>
+
+<div class="panel c" id="p-c"><div class="preview-bg">
+<div class="theme-name">C · 星轨典藏 ORBIT ARCHIVE</div>
+<div class="theme-desc">深空蓝 + 星轨光环 + 银蓝线描，把「深蓝星图」卡组做成一套天文观测仪式的收藏牌。与当前方向 A 手机重设计语言同源，整体最统一。</div>
+<div class="row">
+<div class="card"><div class="frame"></div><div class="emblem">✦</div><div class="cname">愚者</div><div class="cnum">MAJOR · 0</div></div>
+<div class="card"><div class="frame"></div><div class="emblem">☾</div><div class="cname">月亮</div><div class="cnum">MAJOR · XVIII</div></div>
+<div class="card back"><div class="emblem">✧</div><div class="cname">牌背</div><div class="cnum">STAR ORACLE</div></div>
+</div>
+<div class="share"><div class="sh-title">✦ 今日指引 · 星谕</div><div class="sh-line">牌阵：单张指引<br>牌面：愚者（正位）<br>解读：新的开始，带着轻装上阵的勇气。<br>离线 · 确定性 · 文化研习</div><div class="sh-foot">星谕 STAR ORACLE · 截图即分享</div></div>
+</div><div class="grid">
+<div class="mini">✦</div><div class="mini">☾</div><div class="mini">✧</div><div class="mini">⚚</div><div class="mini">☉</div><div class="mini">♄</div><div class="mini">♃</div><div class="mini">☿</div>
+</div>
+<div class="note"><b>落地评估</b>：成本 低–中（现有 starblue 主题 + 方向 A 星轨 hero 已具雏形）；与当前 App 界面语言最统一，切换观感最连贯。<br><b>不变</b>：牌 id / 牌数 / 牌义 / chartHash / 存档键 / 六路由 / 离线逻辑。</div></div>
+
+<script>function sw(id,btn){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});btn.classList.add('active')}</script>
+</div></body></html>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import * as archive from '../archive.js';
 import { DISCLAIMER_TEXT } from '../corpus-tarot.js';
-import { h, fmtTime, loadJson, LS_HISTORY, TODAY, cardTitle } from '../shared.js';
+import { h, fmtTime, loadJson, LS_HISTORY, TODAY, cardTitle, useSheet } from '../shared.js';
 
 /* ───────────────────────── 记录 ───────────────────────── */
 const ratingOf = (r) => (r && Number.isInteger(r.moodRating) && r.moodRating >= 0 && r.moodRating <= 5 ? r.moodRating : 0);
@@ -10,27 +10,18 @@ const moodOf = (r) => (r && typeof r.mood === 'string' ? r.mood : '');
 const dateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function RecordsTab({ tick }) {
-  const entries = archive.listEntries('tarot');
+  /* 用 readState 而非 listEntries：存档损坏时必须明示，不能静默显示空列表 */
+  const { entries, corrupt } = archive.readState('tarot');
   const [openId, setOpenId] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  /* 记住 3 秒后自动取消「清空」确认的定时器，组件卸载时清理，避免对已卸载组件 setState */
+  const confirmTimer = React.useRef(null);
+  useEffect(() => () => { if (confirmTimer.current) clearTimeout(confirmTimer.current); }, []);
   void tick;
   const open = openId ? archive.getEntry(openId) : null;
-  useEffect(() => {
-    if (!openId) return;
-    history.pushState({ sheet: openId }, '');
-    const onPop = () => setOpenId(null);
-    const onKey = (e) => { if (e.key === 'Escape') closeSheet(); };
-    window.addEventListener('popstate', onPop);
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('popstate', onPop);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [openId]);
-  const closeSheet = () => {
-    if (history.state && history.state.sheet) history.back(); else setOpenId(null);
-  };
+  /* 关闭语义统一在 useSheet 里：遮罩、Esc、删除后关闭、系统返回键走同一条路径 */
+  const closeSheet = useSheet(openId, () => setOpenId(null));
 
   const historyData = loadJson(LS_HISTORY, {});
   const reviewDates = (() => {
@@ -48,6 +39,10 @@ export default function RecordsTab({ tick }) {
   return h('div', null,
     h('h1', { className: 'pwa-title' }, '记录'),
     h('p', { className: 'pwa-sub' }, `本地存档 · 共 ${entries.length} 条（最多 ${archive.MAX_ENTRIES} 条，仅存本机）`),
+    corrupt
+      ? h('div', { className: 'pwa-err', role: 'alert' },
+          `存档数据已损坏，无法读取。原始内容已备份到本机键 ${archive.ARCHIVE_BAK_KEY}，可在浏览器开发者工具里取回。`)
+      : null,
 
     h('div', { className: 'pwa-card' },
       h('button', {
@@ -95,7 +90,13 @@ export default function RecordsTab({ tick }) {
             h('button', { className: 'pwa-btn', onClick: () => archive.exportJson() }, '导出全部'),
             h('button', {
               className: 'pwa-btn', onClick: () => {
-                if (!confirm) { setConfirm(true); setTimeout(() => setConfirm(false), 3000); return; }
+                if (!confirm) {
+                  setConfirm(true);
+                  if (confirmTimer.current) clearTimeout(confirmTimer.current);
+                  confirmTimer.current = setTimeout(() => { confirmTimer.current = null; setConfirm(false); }, 3000);
+                  return;
+                }
+                if (confirmTimer.current) { clearTimeout(confirmTimer.current); confirmTimer.current = null; }
                 archive.clearEntries(); setOpenId(null); setConfirm(false);
               },
             }, confirm ? '再点一次确认清空' : '清空'),
@@ -103,7 +104,7 @@ export default function RecordsTab({ tick }) {
         ),
 
     open ? h('div', { className: 'pwa-detail', role: 'dialog', 'aria-modal': 'true',
-      'aria-label': '记录详情', onClick: () => setOpenId(null) },
+      'aria-label': '记录详情', onClick: closeSheet },
       h('div', { className: 'pwa-detail-in', onClick: (e) => e.stopPropagation() },
         h('div', { style: { fontSize: '16px', color: '#EAF1FB', margin: '0 0 10px', letterSpacing: '.06em' } }, open.title || '塔罗记录'),
         h('div', { className: 'pwa-kv' }, h('span', null, '时间'), h('b', null, fmtTime(open.createdAt))),
@@ -119,7 +120,8 @@ export default function RecordsTab({ tick }) {
           : null,
         h('div', { className: 'pwa-row', style: { marginTop: '12px' } },
           h('button', { className: 'pwa-btn', onClick: () => archive.exportJson(open.id) }, '导出此盘'),
-          h('button', { className: 'pwa-btn', onClick: () => { archive.removeEntry(open.id); setOpenId(null); } }, '删除此盘'),
+          /* 删除后必须走 closeSheet：直接 setOpenId(null) 会把压入的历史记录留在栈里，返回键多退一次 */
+          h('button', { className: 'pwa-btn', onClick: () => { archive.removeEntry(open.id); closeSheet(); } }, '删除此盘'),
         ),
         h('p', { className: 'pwa-disc' }, DISCLAIMER_TEXT),
       ),

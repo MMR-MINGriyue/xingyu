@@ -1,5 +1,5 @@
 /* 星谕 Service Worker —— 全站预缓存，离线可用。version 变化时清旧缓存。 */
-const CACHE = 'xingyu-v2-9f970c24ff';
+const CACHE = 'xingyu-v2-2a980d2f0a';
 const ASSETS = [
   './',
   './index.html',
@@ -94,19 +94,42 @@ const CARD_ASSETS = [
 /*__CARD_ASSETS_END__*/
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => c.addAll([...ASSETS, ...CARD_ASSETS]).catch(() => Promise.all(
-        [...ASSETS, ...CARD_ASSETS].map((a) => c.add(a).catch(() => null))
-      )))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    /* 预缓存失败必须让 install 失败：过去每个失败都 catch 成 null，install 照样 resolve、
+       接着 activate 把旧缓存全删——用户会得到一个「离线即残」的 PWA 且没有任何提示。
+       现在：核心外壳缺任何一个就整体 reject（保留旧缓存继续服务）；
+       只有牌面允许个别缺失，但会 postMessage 告知页面具体缺了哪些。 */
+    const shell = await Promise.all(ASSETS.map(async (a) => {
+      const r = await fetch(a, { cache: 'reload' });
+      if (!r.ok) throw new Error('shell precache failed: ' + a + ' ' + r.status);
+      await c.put(a, r);
+      return a;
+    }));
+    const missingCards = [];
+    await Promise.all(CARD_ASSETS.map(async (a) => {
+      try {
+        const r = await fetch(a, { cache: 'reload' });
+        if (!r.ok) throw new Error(String(r.status));
+        await c.put(a, r);
+      } catch (_) { missingCards.push(a); }
+    }));
+    if (missingCards.length) {
+      const clients = await self.clients.matchAll({ includeUncontrolled: true });
+      for (const cl of clients) {
+        try { cl.postMessage({ type: 'precache-incomplete', missing: missingCards }); } catch (_) { /* 忽略 */ }
+      }
+    }
+    await self.skipWaiting();
+    return shell.length;
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))
+      /* 只删本应用自己的旧版本缓存，避免误删同源下其它应用的缓存 */
+      keys.filter((k) => k !== CACHE && /^xingyu-v[12]-/.test(k)).map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });

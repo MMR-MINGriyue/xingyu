@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星谕 · 手机 APP 重构方向 C · 星轨杂志（预览稿 · 不落地）</title>
+<style>
+:root{--bg:#080B12;--surface:#111722;--surface2:#18212F;--line:#2B3746;--ink:#F2F5F7;--mut:#95A3B2;--accent:#7ED9C4;--accent2:#D6B6FF;--gold:#E8C979;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#04070C;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:28px 16px 80px}
+.page{max-width:1280px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px;color:var(--ink);letter-spacing:-.01em}
+.lead{font-size:13px;line-height:1.8;color:var(--mut);max-width:900px;margin:0 0 18px}
+.note{display:inline-block;font-size:12px;color:#C7E9E1;background:#122C28;border:1px solid #2F6F68;border-radius:999px;padding:6px 12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+.opt{background:#0B1019;border:1px solid var(--line);border-radius:20px;padding:16px}
+.opt h2{font-size:16px;color:var(--accent);margin:0 0 4px;font-weight:600}
+.tagline{font-size:12px;line-height:1.6;color:var(--mut);margin:0 0 12px}
+.device{width:100%;max-width:390px;min-height:760px;margin:0 auto;background:var(--bg);border:1px solid #37465A;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative}
+.status{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:11px;color:var(--mut);background:#0D1320}
+.status .notch{width:70px;height:14px;border-radius:0 0 10px 10px;background:#04070C;margin-top:-1px}
+.appbar{min-height:58px;display:flex;align-items:center;gap:10px;padding:8px 18px;border-bottom:1px solid #1B2737;background:rgba(8,11,18,.94)}
+.logo{width:34px;height:34px;border-radius:50%;border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:14px}
+.logo .cn{font-size:14px;letter-spacing:.24em;margin-left:2px}
+.appbar .spacer{flex:1}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);font-size:17px}
+.content{flex:1;padding:18px 16px 24px;overflow:hidden}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;margin:0 0 8px}
+.title{font-size:29px;line-height:1.25;letter-spacing:-.02em;font-weight:600;margin:0 0 8px;color:var(--ink)}
+.sub{font-size:12px;color:var(--mut);line-height:1.7;margin:0 0 18px}
+.feature{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);position:relative;min-height:196px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.feature::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 20%,rgba(126,217,196,.22),transparent 36%),radial-gradient(circle at 18% 80%,rgba(214,182,255,.18),transparent 42%),repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.025) 28px 29px)}
+.feature .badge{position:relative;align-self:flex-start;font-size:11px;color:var(--accent);border:1px solid #2F6F68;border-radius:999px;padding:4px 10px;margin-bottom:8px}
+.feature h3{position:relative;font-size:19px;line-height:1.4;margin:0 0 6px;font-weight:600}
+.feature p{position:relative;font-size:12px;line-height:1.7;color:var(--mut);margin:0}
+.btn{min-height:50px;width:100%;border:1px solid var(--accent);background:var(--accent);color:#061412;border-radius:15px;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+.btn.ghost{background:transparent;color:var(--accent);border-color:var(--line)}
+.btn.sm{min-height:44px;font-size:13px;margin-top:10px}
+.row{display:flex;gap:9px}.row>*{flex:1}
+.steps{display:flex;align-items:center;gap:6px;margin:12px 0;font-size:11px;color:var(--mut)}
+.steps i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--accent)}
+.steps i.on{background:var(--accent);color:#061412}
+.steps span{flex:1;height:1px;background:var(--line)}
+.sheet{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px;margin-top:12px}
+.sheet h3{font-size:13px;color:var(--accent);margin:0 0 8px;font-weight:600}
+.read{display:flex;gap:10px;font-size:12px;line-height:1.75;color:#D5DDE4;padding:8px 0;border-top:1px solid #1F2B3A}
+.read b{color:var(--accent);font-weight:600;flex:0 0 auto}
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.chip{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mut);font:inherit;font-size:13px}
+.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(126,217,196,.12)}
+.cardrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.card{min-height:98px;border-radius:12px;background:linear-gradient(150deg,#1A2E58,#0A1428);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:21px;aspect-ratio:2/3;position:relative}
+.card.lit{border-color:var(--accent2);box-shadow:0 0 18px rgba(214,182,255,.14)}
+.rec{min-height:58px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--mut);width:100%;text-align:left;font-family:inherit}
+.rec b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-bottom:2px}
+.rec .tag{margin-left:auto;border:1px solid #2F6F68;border-radius:999px;color:var(--accent);padding:4px 8px;font-size:11px;white-space:nowrap}
+.nav{min-height:66px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #1B2737;background:rgba(8,11,18,.98);padding:5px 4px 8px}
+.nav button{min-height:54px;border:0;background:transparent;color:#8290A0;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:13px;position:relative}
+.nav button .ic{font-size:19px;line-height:1}
+.nav button.on{color:var(--accent)}
+.nav button.on::after{content:"";position:absolute;bottom:3px;width:24px;height:3px;border-radius:2px;background:var(--accent)}
+.post{font-size:12px;line-height:1.7;color:var(--mut);border-left:2px solid var(--accent2);padding-left:12px;margin:12px 0}
+.mini{font-size:11px;color:#6F7E8E;line-height:1.7}
+.compare{margin-top:26px;background:#0B1019;border:1px solid var(--line);border-radius:20px;padding:18px}
+.compare h2{font-size:18px;margin:0 0 10px;color:var(--accent)}
+.compare table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.7}
+.compare th,.compare td{border-bottom:1px solid #1F2B3A;padding:9px 8px;text-align:left;vertical-align:top}
+.compare th{color:var(--accent);font-weight:600}
+.keep{font-size:12px;color:var(--mut);line-height:1.9;background:#0B1019;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.keep b{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="page">
+<div class="note">仅供挑选 · 非最终设计 · 本预览不修改源码、内核、存档或路由</div>
+<h1>方向 C · 星轨杂志（Feed 式内容流）</h1>
+<p class="lead">最激进也最「当下手机 APP」：像杂志/内容流一样用大标题、卡片流与胶囊导航组织今天、占卜、记录与更多。视觉上从鎏金仪式转为冷色极简，把确定性/离线做成可感知的产品标签。</p>
+<div class="grid">
+<section class="opt"><h2>01 · 今日（大标题 + 内容流）</h2><p class="tagline">首屏不再是表单，而是一篇「今天的牌」；操作按钮沉稳，信息密度低但更有编辑感。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div class="logo">✦<span class="cn">星谕</span></div><div class="spacer"></div><button class="iconbtn" aria-label="分享">↗</button></div>
+<main class="content"><p class="eyebrow">Daily Reading · 12月9日</p><h2 class="title">今天，先看见<br>变化的方向</h2><p class="sub">离线可用 · 同日同牌 · 文化研习，不做断言</p>
+<div class="feature"><span class="badge">每日一牌</span><h3>命运之轮 · 正位</h3><p>变化不是突然降临，它只是终于被你看见。</p></div>
+<button class="btn">翻开今日之牌</button><div class="row"><button class="btn ghost sm">写一句心情</button><button class="btn ghost sm">看记录</button></div>
+<div class="sheet"><h3>为什么可信</h3><div class="read"><b>01</b><span>同一天重开拿到同一张牌</span></div><div class="read"><b>02</b><span>数据只在这台设备，断网也能用</span></div></div>
+</main><nav class="nav"><button class="on"><span class="ic">◉</span>今天</button><button><span class="ic">✧</span>占卜</button><button><span class="ic">▤</span>档案</button><button><span class="ic">⋯</span>更多</button></nav></div></section>
+<section class="opt"><h2>02 · 占卜（卡片式向导）</h2><p class="tagline">问题、牌阵、洗牌、翻牌都在一张张卡片里推进；没有厚重仪式台，但每步可回退。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div class="logo">✦<span class="cn">星谕</span></div><div class="spacer"></div><button class="iconbtn" aria-label="关闭">×</button></div>
+<main class="content"><p class="eyebrow">Reading Setup · Step 2/4</p><h2 class="title">你想问什么？</h2><p class="sub">写得越具体，越容易在解读里找到落点。</p>
+<div class="steps"><i class="on">1</i><span></span><i class="on">2</i><span></span><i>3</i><span></span><i>4</i></div>
+<div class="chipbar"><button class="chip">单张指引</button><button class="chip on">三张牌阵</button><button class="chip">凯尔特十字</button></div>
+<div class="sheet"><h3>过去 · 现在 · 未来</h3><div class="cardrow"><div class="card lit">✦</div><div class="card lit">✦</div><div class="card">✦</div></div></div>
+<button class="btn">洗牌并抽牌</button><div class="row"><button class="btn ghost sm">上一步</button><button class="btn ghost sm">全部翻开</button></div>
+</main><nav class="nav"><button><span class="ic">◉</span>今天</button><button class="on"><span class="ic">✧</span>占卜</button><button><span class="ic">▤</span>档案</button><button><span class="ic">⋯</span>更多</button></nav></div></section>
+<section class="opt"><h2>03 · 档案 / 更多（内容流 + 胶囊导航）</h2><p class="tagline">记录以「文章卡片」呈现，底部胶囊当前项高亮；牌库、对照、设置在更多面板中保持可达。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div class="logo">✦<span class="cn">星谕</span></div><div class="spacer"></div><button class="iconbtn" aria-label="导出">↗</button></div>
+<main class="content"><p class="eyebrow">Local Archive · 12</p><h2 class="title">你的解读档案</h2><p class="sub">无账号、无云端、无焦虑营销；所有内容只在本机。</p>
+<button class="rec"><span><b>这周的工作节奏</b>12月8日 · 三张牌阵 · chartHash a91f…</span><span class="tag">本地</span></button>
+<button class="rec"><span><b>每日一牌 · 节制</b>12月7日 · 心情 4/5</span><span class="tag">本地</span></button>
+<div class="sheet"><h3>牌库 · 78 张</h3><div class="chipbar"><button class="chip on">全部</button><button class="chip">大阿卡那</button><button class="chip">权杖</button></div><div class="cardrow"><div class="card">0</div><div class="card">I</div><div class="card">II</div></div></div>
+<div class="post">本地优先不是一句口号：预缓存资源、localStorage 隔离与固定 seed，打开开发者工具就能逐项验证。</div>
+</main><nav class="nav"><button><span class="ic">◉</span>今天</button><button><span class="ic">✧</span>占卜</button><button class="on"><span class="ic">▤</span>档案</button><button><span class="ic">⋯</span>更多</button></nav></div></section>
+</div>
+<div class="compare"><h2>方向 C · 设计说明与对比</h2><table><thead><tr><th>维度</th><th>方案</th><th>与现状相比</th></tr></thead><tbody>
+<tr><th>页面结构</th><td>编辑式大标题 + 卡片内容流，四主入口 + 更多</td><td>最像当代内容型 App；仪式感让位于阅读与信任叙事。</td></tr>
+<tr><th>导航模式</th><td>底部胶囊导航 4 项；六 tab 深链保留，低频项进更多</td><td>视觉更清爽，但路径比 A 多一层。</td></tr>
+<tr><th>视觉语言</th><td>近黑底 + 青绿/紫点缀 + 大字号 + 细线网格</td><td>最不像传统占卜 App，辨识度来自版式而非星光；与金色牌面冲突最大。</td></tr>
+<tr><th>关键交互</th><td>今天读一篇 → 翻牌 → 写心情；占卜卡片向导；档案文章流</td><td>内核与存档完全不动，纯表现层改版。</td></tr>
+</tbody></table></div>
+<div class="keep"><b>技术保持不变：</b>确定性计算内核、localStorage 键与字段、Service Worker 离线预缓存、六个 hash tab 全部不动。<br><b>无障碍：</b>所有交互 ≥44px、正文 ≥12px、输入 16px、320/360/390 三档不横向溢出、可见焦点、prefers-reduced-motion。<br><b>风险提示：</b>与现有金色牌面、品牌字标同源方向 B 的调性差异最大；若选 C，建议把星谕字标与免责角标一起重做，避免新旧混搭。</div>
+</div></body></html>

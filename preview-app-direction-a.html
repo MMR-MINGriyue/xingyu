@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星谕 · 手机 APP 重构方向 A · 星夜鎏金仪式台（预览稿 · 不落地）</title>
+<style>
+:root{--navy:#07101F;--navy2:#0B1730;--navy3:#122145;--gold:#E8C979;--gold2:#F5E1A8;--ink:#EAF1FB;--mut:#9FB2D0;--line:#2A4470;--ok:#8FD6C2;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#050B15;color:var(--ink);font-family:Georgia,"Songti SC","STSong",serif;-webkit-text-size-adjust:100%}
+body{padding:28px 16px 80px}
+.page{max-width:1280px;margin:0 auto}
+h1{font-size:24px;color:var(--gold2);letter-spacing:.1em;margin:0 0 6px}
+.lead{font-size:13px;line-height:1.8;color:var(--mut);max-width:900px;margin:0 0 18px}
+.note{display:inline-block;font-size:12px;color:#FFE1A8;background:#2A2411;border:1px solid #6E6238;border-radius:999px;padding:6px 12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}}
+.opt{background:#0A1629;border:1px solid var(--line);border-radius:16px;padding:16px}
+.opt:first-child{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,201,121,.25)}
+.opt h2{font-size:17px;color:var(--gold);letter-spacing:.12em;margin:0 0 4px;font-weight:500}
+.opt .tagline{font-size:12px;color:var(--mut);line-height:1.6;margin:0 0 12px}
+.device{width:100%;max-width:390px;min-height:760px;margin:0 auto;background:var(--navy2);border:1px solid #3A5887;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.status{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:11px;color:#C6D4EA;background:#0A1428}
+.status .notch{width:70px;height:14px;border-radius:0 0 10px 10px;background:#050B15;margin-top:-1px}
+.appbar{min-height:56px;display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid #20365B;background:rgba(11,23,48,.96)}
+.appbar .cn{font-size:19px;letter-spacing:.28em;color:var(--gold2);text-indent:.28em}
+.appbar .en{font-size:9px;letter-spacing:.24em;color:var(--mut);text-indent:.24em}
+.appbar .spacer{flex:1}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:#122145;color:var(--gold2);font-size:17px}
+.content{flex:1;padding:16px 16px 22px;overflow:hidden}
+.title{font-size:19px;letter-spacing:.14em;margin:2px 0 2px;font-weight:500;color:var(--gold2)}
+.sub{font-size:12px;color:var(--mut);line-height:1.7;margin:0 0 14px}
+.hero{border:1px solid #6E6238;border-radius:var(--r);background:radial-gradient(circle at 50% 28%,rgba(232,201,121,.18),transparent 58%),linear-gradient(160deg,#101F3D,#0A1428);padding:18px 12px 16px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:50%;top:46%;width:200px;height:200px;transform:translate(-50%,-50%);border:1px solid rgba(232,201,121,.28);border-radius:50%;box-shadow:0 0 36px rgba(232,201,121,.1),inset 0 0 22px rgba(232,201,121,.06);pointer-events:none}
+.hero .kicker{font-size:12px;letter-spacing:.2em;color:var(--gold);margin-bottom:12px;position:relative;z-index:1}
+.cardrow{display:flex;gap:9px;justify-content:center;position:relative;z-index:1;flex-wrap:wrap}
+.card{width:78px;aspect-ratio:2/3;border-radius:9px;background:linear-gradient(150deg,#1A2E58,#0A1428);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:22px;box-shadow:0 8px 20px rgba(0,0,0,.35);position:relative}
+.card::after{content:"✦";position:absolute;font-size:11px;bottom:7px;opacity:.7}
+.card.lit{background:linear-gradient(150deg,#3A315A,#1B2A4B);border-color:var(--gold2)}
+.card .pos{position:absolute;left:-2px;top:-19px;font-size:11px;color:var(--mut);white-space:nowrap}
+.hero .meta{position:relative;z-index:1;font-size:12px;color:var(--mut);margin-top:16px;line-height:1.7}
+.btn{min-height:48px;width:100%;border:1px solid var(--gold);background:var(--gold);color:#0B1730;border-radius:14px;font:inherit;font-size:14px;font-weight:600;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--gold2);border-color:#6E6238;font-weight:400}
+.btn.sm{min-height:44px;font-size:13px}
+.row{display:flex;gap:9px;margin-top:10px}.row>*{flex:1}
+.steps{display:flex;align-items:center;gap:6px;margin:14px 0;font-size:11px;color:var(--mut)}
+.steps i{width:22px;height:22px;border-radius:50%;border:1px solid #6E6238;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--gold)}
+.steps i.on{background:var(--gold);color:#0B1730}
+.steps span{flex:1;height:1px;background:#6E6238}
+.sheet{border:1px solid var(--line);border-radius:14px;background:rgba(18,33,69,.78);padding:13px;margin-top:12px}
+.sheet h3{font-size:13px;color:var(--gold2);margin:0 0 8px;font-weight:500;letter-spacing:.08em}
+.read{display:flex;gap:10px;font-size:12px;line-height:1.7;color:#D6E1F2;padding:8px 0;border-top:1px solid #20365B}
+.read b{color:var(--gold);font-weight:400;flex:0 0 auto}
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.chip{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:13px}
+.chip.on{border-color:var(--gold);color:var(--gold2);background:rgba(232,201,121,.12)}
+.gridcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gridcards .card{width:100%;font-size:17px}
+.rec{min-height:56px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:#122145;padding:10px 12px;margin-bottom:8px;font-size:12px;color:var(--mut);width:100%;text-align:left;font-family:inherit}
+.rec b{display:block;color:var(--ink);font-size:13px;font-weight:500;margin-bottom:2px}
+.rec .tag{margin-left:auto;border:1px solid #6E6238;border-radius:999px;color:var(--gold);padding:4px 8px;font-size:11px;white-space:nowrap}
+.nav{min-height:64px;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #34507A;background:rgba(11,23,48,.98);padding:4px 3px 6px}
+.nav button{min-height:54px;border:0;background:transparent;color:#A9BAD4;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px;position:relative}
+.nav button .ic{font-size:18px;line-height:1}
+.nav button.on{color:var(--gold2)}
+.nav button.on::after{content:"";position:absolute;bottom:3px;width:20px;height:3px;border-radius:2px;background:var(--gold)}
+.fab{position:absolute;right:12px;bottom:76px;z-index:3;min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:999px;background:#122145;color:var(--gold2);font:inherit;font-size:12px;display:flex;align-items:center}
+.device{position:relative}
+.mini{font-size:11px;color:#7A8EAC;line-height:1.7}
+.compare{margin-top:26px;background:#0A1629;border:1px solid var(--line);border-radius:16px;padding:18px}
+.compare h2{font-size:18px;color:var(--gold2);margin:0 0 10px}
+.compare table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.7}
+.compare th,.compare td{border-bottom:1px solid #20365B;padding:9px 8px;text-align:left;vertical-align:top}
+.compare th{color:var(--gold);font-weight:500}
+.keep{font-size:12px;color:var(--mut);line-height:1.9;background:#0A1629;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.keep b{color:var(--gold2);font-weight:500}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="page">
+<div class="note">仅供挑选 · 非最终设计 · 本预览不修改源码、内核、存档或路由</div>
+<h1>方向 A · 星夜鎏金仪式台</h1>
+<p class="lead">在现有最强的「星夜鎏金 + 3D 星尘翻牌」资产上，做成更标准的手机 APP：大标题栏 + 明确的仪式主舞台 + 底部六宫格导航。保留：确定性内核、localStorage 存档结构、Service Worker 离线、六 tab 路由与深链。优化：首屏主次、步骤可见性、卡片触摸区与信息密度。</p>
+<div class="grid">
+<!-- 今日 -->
+<section class="opt"><h2>01 · 今日（首页仪式）</h2><p class="tagline">一屏只做一件事：抽今天的牌 → 翻牌 → 写一句心情。轻反思条默认收起，避免首屏过载。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div><div class="cn">星谕</div><div class="en">STAR ORACLE</div></div><div class="spacer"></div><button class="iconbtn" aria-label="分享卡">✦</button></div>
+<main class="content"><h2 class="title">今日</h2><p class="sub">离线 · 确定性 · 文化研习</p>
+<div class="hero"><div class="kicker">12 月 9 日 · 每日一牌</div><div class="cardrow"><div class="card"><span class="pos">命运之轮</span>✦</div></div><div class="meta">牌背未揭示前，不显示牌名<br>同日同牌 · 种子由日期决定</div></div>
+<div class="steps"><i class="on">1</i><span></span><i>2</i><span></span><i>3</i></div>
+<button class="btn">轻触翻开今日之牌</button><div class="row"><button class="btn ghost sm">换一种问法</button><button class="btn ghost sm">我的记录</button></div>
+<div class="sheet"><h3>今日微行动（翻牌后出现）</h3><div class="read"><b>01</b><span>关键词：转变 · 节奏</span></div><div class="read"><b>02</b><span>今天留意一次「变化正在发生」</span></div></div>
+</main><button class="fab">✦ 分享卡</button>
+<nav class="nav"><button class="on"><span class="ic">☾</span>今日</button><button><span class="ic">✦</span>占卜</button><button><span class="ic">❖</span>牌库</button><button><span class="ic">▤</span>记录</button><button><span class="ic">◇</span>对照</button><button><span class="ic">⚙</span>设置</button></nav></div></section>
+<!-- 占卜 -->
+<section class="opt"><h2>02 · 占卜（分步流程）</h2><p class="tagline">选牌阵 → 写问题 → 洗牌 → 逐张翻牌 → 四视角解读 → 自动存档；每一步都有明确返回与进度。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div><div class="cn">星谕</div><div class="en">STAR ORACLE</div></div><div class="spacer"></div><button class="iconbtn" aria-label="返回">←</button></div>
+<main class="content"><h2 class="title">占卜</h2><p class="sub">第 2 / 4 步 · 选择牌阵与所问之事</p>
+<div class="steps"><i class="on">1</i><span></span><i class="on">2</i><span></span><i>3</i><span></span><i>4</i></div>
+<div class="chipbar"><button class="chip">单张指引</button><button class="chip on">三张牌阵</button><button class="chip">凯尔特十字</button></div>
+<div class="sheet"><h3>所问之事（可选）</h3><p class="mini">写下一句具体问题；留空则读整体趋势。内容只存本机。</p></div>
+<div class="hero"><div class="kicker">洗牌中 · 牌面即将揭晓</div><div class="cardrow"><div class="card"><span class="pos">过去</span>✦</div><div class="card lit"><span class="pos">现在</span>✦</div><div class="card"><span class="pos">未来</span>✦</div></div><div class="meta">可逐张翻，也可一次全翻</div></div>
+<button class="btn">洗牌并抽牌</button><div class="row"><button class="btn ghost sm">返回上一步</button><button class="btn ghost sm">全部翻开</button></div>
+</main><nav class="nav"><button><span class="ic">☾</span>今日</button><button class="on"><span class="ic">✦</span>占卜</button><button><span class="ic">❖</span>牌库</button><button><span class="ic">▤</span>记录</button><button><span class="ic">◇</span>对照</button><button><span class="ic">⚙</span>设置</button></nav></div></section>
+<!-- 牌库/记录/对照/设置组合 -->
+<section class="opt"><h2>03 · 牌库 / 记录 / 对照 / 设置</h2><p class="tagline">四项低频功能保持同一壳：搜索筛选 → 卡片网格；本地档案 → 详情；并置解释 → 不重算；隐私开关 → 可验证。</p>
+<div class="device"><div class="status"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+<div class="appbar"><div><div class="cn">星谕</div><div class="en">STAR ORACLE</div></div><div class="spacer"></div><button class="iconbtn" aria-label="搜索">⌕</button></div>
+<main class="content"><h2 class="title">牌库</h2><p class="sub">78 张 AI 牌面 · 本地离线可读</p>
+<div class="chipbar"><button class="chip on">全部</button><button class="chip">大阿卡那</button><button class="chip">权杖</button><button class="chip">圣杯</button><button class="chip">宝剑</button><button class="chip">星币</button></div>
+<div class="gridcards"><div class="card">0</div><div class="card">I</div><div class="card">II</div><div class="card">III</div><div class="card">Ⅳ</div><div class="card">Ⅴ</div></div>
+<div class="sheet"><h3>最近记录</h3><button class="rec"><span><b>职业发展 · 三张牌阵</b>2026-12-08 · chartHash a91f…</span><span class="tag">已存</span></button><button class="rec"><span><b>每日一牌 · 节制</b>2026-12-07 · mood 4/5</span><span class="tag">本地</span></button></div>
+<div class="sheet"><h3>设置 · 隐私可验证</h3><div class="read"><b>✓</b><span>断网可用：79 个资源已预缓存</span></div><div class="read"><b>✓</b><span>数据只在本机：localStorage 隔离</span></div><div class="read"><b>✓</b><span>可复现：seed / chartHash 不随换肤改变</span></div></div>
+</main><nav class="nav"><button><span class="ic">☾</span>今日</button><button><span class="ic">✦</span>占卜</button><button class="on"><span class="ic">❖</span>牌库</button><button><span class="ic">▤</span>记录</button><button><span class="ic">◇</span>对照</button><button><span class="ic">⚙</span>设置</button></nav></div></section>
+</div>
+<div class="compare"><h2>方向 A · 设计说明与对比</h2><table><thead><tr><th>维度</th><th>方案</th><th>与现状相比</th></tr></thead><tbody>
+<tr><th>页面结构</th><td>顶部品牌栏 + 主任务卡 + 底部六宫格导航</td><td>保留现有信息架构，把今日/占卜的仪式主舞台提升为首屏主体。</td></tr>
+<tr><th>导航模式</th><td>六 tab 平铺，习惯成本最低，深链不变</td><td>符合现有六 tab 路由，无需改动 hash 语义。</td></tr>
+<tr><th>视觉语言</th><td>深空蓝 + 鎏金 + 星轨光环，字标同源；金色只用于状态与行动点</td><td>守正强化，辨识度最高，但深蓝赛道拥挤。</td></tr>
+<tr><th>关键交互</th><td>今日：抽 → 翻 → 心情 → 存；占卜：选 → 问 → 洗 → 翻 → 读 → 存；记录/对照/设置二级操作</td><td>与现有引擎完全一致，只重排视觉层级。</td></tr>
+</tbody></table></div>
+<div class="keep"><b>技术保持不变：</b>确定性计算内核、localStorage 键与字段、Service Worker 离线预缓存、六个 hash tab（#today/#divine/#deck/#records/#partner/#settings）全部不动。<br><b>无障碍：</b>触摸目标 ≥44px、正文 ≥12px、输入 16px、320/360/390 三档不横向溢出、prefers-reduced-motion、语义化 aria 与可见焦点。<br><b>Whimsy 原则：</b>只在翻牌/完成处给予短暂鎏金光晕，不干扰输入与数据；不启用音效、不自动播放、不做焦虑文案。</div>
+</div></body></html>

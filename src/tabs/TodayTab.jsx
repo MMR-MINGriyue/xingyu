@@ -25,6 +25,8 @@ export default function TodayTab({ settings, saveEntry, go }) {
   const [moodSaved, setMoodSaved] = useState(false);
   const [microDraft, setMicroDraft] = useState(() => microActionOf((loadJson(LS_HISTORY, {})[TODAY()] || {})));
   const [hintOpen, setHintOpen] = useState(false);
+  const [checkOpen, setCheckOpen] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const today = TODAY();
   const isToday = daily.date === today && !!daily.cardId;
   const streak = streakOf(history);
@@ -76,12 +78,23 @@ export default function TodayTab({ settings, saveEntry, go }) {
 
   const meaning = daily.cardId ? lookupMeaning(daily.cardId) : null;
 
+  const ritualIndex = !isToday ? 0 : !flipped ? 1 : 2;
+  const ritualSteps = ['抽牌', '翻牌', '心情'];
+  const ritualBar = h('div', { className: 'ritual-steps', role: 'list', 'aria-label': '今日仪式步骤' },
+    ritualSteps.map((label, i) => h('div', { key: label, className: 'rs-step', role: 'listitem' },
+      h('span', { className: 'rs-n' + (i <= ritualIndex ? ' on' : '') }, String(i + 1)),
+      h('span', { className: 'rs-t' }, label),
+      i < ritualSteps.length - 1 ? h('span', { className: 'rs-sep', 'aria-hidden': 'true' }) : null)));
+
   return h('div', null,
     h('h1', { className: 'pwa-title' }, '今日'),
     h('p', { className: 'pwa-sub' }, `${today} · 每天一张牌 · 连续 ${streak} 天`),
+    ritualBar,
+    saveError ? h('div', { className: 'pwa-err', role: 'alert' }, saveError) : null,
 
     !isToday
-      ? h('div', { className: 'pwa-card', style: { textAlign: 'center', padding: '26px 16px' } },
+      ? h('div', { className: 'pwa-card hero-stage', style: { textAlign: 'center', padding: '26px 16px' } },
+          h('div', { className: 'hero-kicker' }, '每日一牌 · 星轨已定'),
           h('div', { style: { fontSize: '40px', opacity: .45, margin: '0 0 10px' } }, '☾'),
           h('div', { style: { fontSize: '14px', color: '#EAF1FB', margin: '0 0 6px' } }, '今天还没有抽牌'),
           h('p', { className: 'pwa-hint', style: { margin: '0 0 16px' } },
@@ -89,7 +102,8 @@ export default function TodayTab({ settings, saveEntry, go }) {
           h('button', { className: 'pwa-btn primary block', onClick: draw }, '抽今日牌'),
         )
       : h('div', null,
-          h('div', { className: 'pwa-card pwa-table' },
+          h('div', { className: 'pwa-card pwa-table hero-stage' },
+            h('div', { className: 'hero-kicker' }, '每日一牌 · 星轨已定'),
             h('div', { className: 'pwa-card-t' }, '今日之牌'),
             h('div', { className: 'pwa-stage', style: { display: 'flex', justifyContent: 'center', margin: '6px 0 12px' } },
               h('div', { style: { width: '150px' } },
@@ -188,19 +202,39 @@ export default function TodayTab({ settings, saveEntry, go }) {
                   reading.reading.items.map((it, i) => h('div', { key: it.id || i, className: 'it' },
                     h('div', { className: 't' }, it.title),
                     h('div', { className: 'x' }, it.text),
-                    it.basis && it.basis.length ? h('div', { className: 'b' }, '依据：' + it.basis.join(' · ')) : null,
+                    it.basisCn && it.basisCn.length ? h('div', { className: 'b' }, '依据：' + it.basisCn.join(' · ')) : null,
                   )),
                 ),
                 h('button', {
+                  type: 'button', className: 'pwa-chip', style: { marginTop: '10px' },
+                  'aria-expanded': checkOpen, 'aria-controls': 'pwa-today-check',
+                  onClick: () => setCheckOpen((v) => !v),
+                }, checkOpen ? '收起核对信息' : '查看核对信息'),
+                checkOpen
+                  ? h('div', { id: 'pwa-today-check', style: { margin: '4px 0 12px' } },
+                      h('div', { className: 'pwa-kv' }, h('span', null, '种子'),
+                        h('b', null, String(reading.chart.data.seed == null ? '—' : reading.chart.data.seed))),
+                      h('div', { className: 'pwa-kv' }, h('span', null, '盘面指纹'),
+                        h('b', null, String(reading.chart.data.meta.chartHash || '—'))),
+                      h('p', { className: 'pwa-hint' },
+                        '今日牌由当天日期决定种子，同一天重开是同一张牌。'),
+                    )
+                  : null,
+                h('button', {
                   className: 'pwa-btn block', style: { marginTop: '10px' },
                   onClick: () => {
-                    saveEntry({
-                      art: 'tarot', artLabel: '塔罗', title: `今日 · ${today}`,
-                      input: { question: '今日指引', spreadId: 'single', randomSeed: `${today}|daily`, allowReversed: settings.allowReversed },
-                      chartData: reading.chart.data, reading: reading.reading,
-                      chartHash: reading.chart.data.meta.chartHash,
-                    });
-                    go('records');
+                    /* saveEntry 落库失败返回 null：不得静默跳到记录页让用户以为存上了 */
+                    let ok = false;
+                    try {
+                      ok = !!saveEntry({
+                        art: 'tarot', artLabel: '塔罗', title: `今日 · ${today}`,
+                        input: { question: '今日指引', spreadId: 'single', randomSeed: `${today}|daily`, allowReversed: settings.allowReversed },
+                        chartData: reading.chart.data, reading: reading.reading,
+                        chartHash: reading.chart.data.meta.chartHash,
+                      });
+                    } catch (_) { ok = false; }
+                    if (ok) { setSaveError(''); go('records'); }
+                    else setSaveError('未存入记录：本地存储已满或不可用。');
                   },
                 }, '存入记录'),
               )

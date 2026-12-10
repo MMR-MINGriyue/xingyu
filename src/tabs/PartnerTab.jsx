@@ -6,56 +6,6 @@ import {
 } from '../partner.js';
 import { DISCLAIMER_TEXT } from '../corpus-tarot.js';
 
-/* 自包含样式：只用 theme.js TOKENS 里已有的 --dsw-alias-* 变量，不新增色值。 */
-const PARTNER_CSS = `
-.pwa-partner{font-size:13px;color:var(--dsw-alias-label-primary);line-height:1.6}
-.pwa-partner *{box-sizing:border-box}
-.pwa-partner h1{font-size:20px;letter-spacing:.08em;margin:2px 0 4px;font-weight:500;color:var(--dsw-alias-label-primary)}
-.pwa-partner h2{font-size:14px;margin:0 0 8px;font-weight:500;color:var(--dsw-alias-brand-primary)}
-.pwa-partner p{margin:6px 0}
-.pwa-partner-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px;margin:0 0 12px}
-.pwa-partner-hint{font-size:12px;color:var(--dsw-alias-label-secondary)}
-.pwa-partner-intro{font-size:13px;line-height:1.85;color:var(--dsw-alias-label-primary);margin:8px 0 14px}
-.pwa-partner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.pwa-partner-field{margin:0 0 10px}
-.pwa-partner-field label{display:block;font-size:12px;color:var(--dsw-alias-label-secondary);margin:0 0 4px}
-.pwa-partner input,.pwa-partner textarea{width:100%;min-height:44px;font-size:16px;padding:9px 10px;
-  border:1px solid var(--dsw-alias-border-l1);border-radius:9px;background:var(--dsw-alias-bg-base);
-  color:var(--dsw-alias-label-primary);font-family:inherit}
-.pwa-partner textarea{min-height:72px;resize:vertical;line-height:1.6}
-.pwa-partner input:focus,.pwa-partner textarea:focus{outline:2px solid var(--dsw-alias-state-warn-primary);outline-offset:1px}
-.pwa-partner-btn{appearance:none;min-height:44px;padding:10px 14px;font-size:14px;font-family:inherit;
-  border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:transparent;
-  color:var(--dsw-alias-brand-primary);cursor:pointer}
-.pwa-partner-btn.primary{background:var(--dsw-alias-state-warn-primary);color:var(--dsw-alias-bg-base);
-  border-color:var(--dsw-alias-state-warn-primary);font-weight:600}
-.pwa-partner-btn[disabled]{opacity:.45;cursor:default}
-.pwa-partner-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.pwa-partner-actions .pwa-partner-btn{flex:1 1 132px}
-.pwa-partner-moods{display:flex;gap:6px;flex-wrap:wrap}
-.pwa-partner-mood{appearance:none;min-width:44px;min-height:44px;border:1px solid var(--dsw-alias-border-l1);
-  border-radius:9px;background:transparent;color:var(--dsw-alias-label-secondary);
-  font-family:inherit;font-size:14px;cursor:pointer}
-.pwa-partner-mood.on{border-color:var(--dsw-alias-state-warn-primary);
-  color:var(--dsw-alias-state-warn-primary);background:var(--dsw-alias-bg-layer-2)}
-.pwa-partner-item{border:1px solid var(--dsw-alias-border-subtle);border-left:3px solid var(--dsw-alias-state-warn-primary);
-  border-radius:9px;background:var(--dsw-alias-bg-layer-2);padding:11px 12px;margin:0 0 8px}
-.pwa-partner-rule{font-size:11px;color:var(--dsw-alias-state-warn-primary);
-  font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
-.pwa-partner-item p{font-size:13px;margin:5px 0 0;color:var(--dsw-alias-label-primary)}
-.pwa-partner-history{display:flex;align-items:center;gap:8px;border:1px solid var(--dsw-alias-border-subtle);
-  border-radius:9px;background:var(--dsw-alias-bg-layer-2);padding:9px 10px;margin:0 0 7px}
-.pwa-partner-history .tx{flex:1 1 auto;min-width:0;font-size:12px;color:var(--dsw-alias-label-primary)}
-.pwa-partner-history .tx small{display:block;font-size:11px;color:var(--dsw-alias-label-secondary)}
-.pwa-partner-history .pwa-partner-btn{min-height:44px;padding:8px 10px;font-size:12px}
-.pwa-partner-msg{font-size:12px;color:var(--dsw-alias-state-error-primary);margin:8px 0 0}
-.pwa-partner-foot{font-size:12px;color:var(--dsw-alias-label-secondary);
-  border-top:1px solid var(--dsw-alias-border-subtle);padding-top:10px;margin:14px 0 0}
-.pwa-partner-foot p{margin:4px 0;font-size:12px;line-height:1.7}
-@media (max-width:359px){.pwa-partner-grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.pwa-partner *{animation:none!important;transition:none!important}}
-`;
-
 const NOTICE = '双方输入只存这台设备，不上传，不代表任何合盘定论';
 
 /** 双方各自输入、只在本机生成的克制版双人对照。 */
@@ -158,7 +108,6 @@ export default function PartnerTab({ h = hDefault }) {
 
   if (!opted) {
     return h('div', { className: 'pwa-partner' },
-      h('style', null, PARTNER_CSS),
       h('h1', null, '双人对照'),
       h('div', { className: 'pwa-partner-card' },
         h('h2', null, '先说明清楚'),
@@ -176,7 +125,6 @@ export default function PartnerTab({ h = hDefault }) {
   }
 
   return h('div', { className: 'pwa-partner' },
-    h('style', null, PARTNER_CSS),
     h('h1', null, '双人对照'),
     h('p', { className: 'pwa-partner-hint' }, '各自输入，结果只供对话参考。'),
 

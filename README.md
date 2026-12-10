@@ -12,7 +12,13 @@ npm run build        # src/ → app.js，并按 app.js 的 SHA1 重写 sw.js 缓
 npm run serve        # 静态服务器，默认 http://127.0.0.1:8787（可用 $env:PORT 改）
 ```
 
-手机访问：与电脑同一局域网，用 `http://<电脑IP>:8787/` 打开。
+手机访问（两种方式，任选其一）：
+
+- **adb reverse（推荐，Service Worker 可用）**：手机 USB 连接电脑后执行 `adb reverse tcp:8787 tcp:8787`，
+  手机浏览器打开 `http://127.0.0.1:8787/`。走本机回环，视为安全上下文，SW 与离线安装都能正常注册。
+- **局域网直连（仅看界面，无法离线）**：`HOST=0.0.0.0 npm run serve`（PowerShell 用 `$env:HOST='0.0.0.0'; npm run serve`），
+  手机与电脑同一局域网，用 `http://<电脑IP>:8787/` 打开。**注意**：默认只监听 `127.0.0.1`，
+  不设 `HOST` 时手机连不上；且非 HTTPS 的局域网地址不是安全上下文，Service Worker 不会注册，离线与安装到主屏幕都不可用。
 
 > **Service Worker 只在 `http(s)` 下注册**。`file://` 直接双击 `index.html` 能看界面，但不会离线缓存。
 >
@@ -23,7 +29,7 @@ npm run serve        # 静态服务器，默认 http://127.0.0.1:8787（可用 $
 - **Android / 桌面 Chrome**：首次访问会出现「把星谕装到主屏幕」横幅，点「安装」走系统安装框。
 - **iOS Safari**：不支持 `beforeinstallprompt`，需手动「分享 → 添加到主屏幕」（Safari 已由 `viewport-fit=cover` + 安全区内边距适配刘海屏）。
 
-## 五个 tab
+## 六个 tab
 
 | tab | 深链 | 内容 |
 |---|---|---|
@@ -31,6 +37,7 @@ npm run serve        # 静态服务器，默认 http://127.0.0.1:8787（可用 $
 | ✦ 占卜 | `#divine` | 分步流程：选牌阵 → 写所问之事 → 洗牌 → 逐张翻牌（或全部翻开）→ 四视角解读 → 翻完**自动存**（按盘面指纹去重） |
 | ❖ 牌库 | `#deck` | 78 张全览，按 全部 / 大阿卡那 / 权杖 / 圣杯 / 宝剑 / 星币 过滤，每张带 AI 插画 + 牌名 + 2 个关键词 |
 | ▤ 记录 | `#records` | 本机存档列表（最多 30 条），展开看详情、导出 JSON、删除、清空 |
+| ◇ 对照 | `#partner` | 双人对照（opt-in）：双方称呼/牌/心情/想聊的事 → 开放问题与边界练习，输入只存本机；不判断对错、不预测关系走向 |
 | ⚙ 设置 | `#settings` | AI 牌面预览、启用逆位、固定随机种子（可重放）、版本与引擎信息 |
 
 URL hash 会随 tab 切换同步，**支持系统返回键逐级后退**（`pushState` + `popstate`/`hashchange` 监听），刷新页面保持当前 tab。
@@ -60,16 +67,14 @@ URL hash 会随 tab 切换同步，**支持系统返回键逐级后退**（`push
 
 ```
 src/
-  app.jsx               外壳：token / 手机适配 / 五 tab 路由 / ErrorBoundary / 安装引导
-  theme.js              token + 外壳 CSS + 常量（TABS / SPREAD_META / LENS_OPTIONS / SUIT_FILTERS）
+  app.jsx               外壳：token / 手机适配 / 六 tab 路由 / ErrorBoundary / 安装引导
+  theme.js              单一 APP_CSS（全部样式，已由 13 段收敛为 1 段）+ 常量（TABS / SPREAD_META / LENS_OPTIONS / SUIT_FILTERS）
   shared.js             h / localStorage 读写 / TODAY / streakOf / CardSlot（AI 图 + SVG 兜底）
-  faces.js              AI 牌面资源入口（faceUrl / readFaceManifest，纯函数无副作用）
-  deck-themes.js        卡组皮肤定义（源码保留，app.jsx 已不再注入——AI 图不吃 CSS 变量）
+  faces.js              AI 牌面资源入口（faceUrl，纯函数无副作用）
   tarot-engine.js       确定性内核（不读系统时钟、不联网；随机只来自显式 seed）
   corpus-tarot.js       规则库解读（只存规则 id 与短标签，不复制牌义书原文）
   prompt-tarot.js       提示词构建（内核保留能力，APP 界面不暴露）
   ui-tarot.js           78 张 SVG 兜底牌面 + 牌背 + 牌名校验 + SPREAD_PRESETS
-  ui-archive.js         记录视图
   archive.js            localStorage 存档层（key xingyu.pwa.archive.v1，上限 30）
   tabs/
     TodayTab.jsx        今日一牌（仪式 / 连续天数 / 心情）
@@ -117,20 +122,20 @@ make-icons.py           生成 icons/（Pillow）
 
 ## 页面排版布局
 
-五页排版从 A/B/C 三方向里选定 **B · 沉浸牌桌**（15 个手机框 = 5 页 × 3 方向的对比预览见 `preview-layouts.html`）。
+六页排版从 A/B/C 三方向里选定 **B · 沉浸牌桌**（15 个手机框 = 5 页 × 3 方向的对比预览见 `preview-layouts.html`）。
 
-- **实现方式**：不动任何组件逻辑/hook/引擎/既有动画——在 `pwa-root` 加 `layout-b` 开关 class + 一份 `.layout-b` 作用域的纯 CSS 叠加层（`src/theme.js` 的 `LAYOUT_B`，靠后注入覆盖颜色/圆角/列数）。今日页「今日之牌」卡与设置页「牌面」卡各加 `pwa-table`（径向金晕 `radial-gradient(...rgba(232,201,121,.16)...)`）与 `pwa-stage`（金色光环伪元素）造牌桌氛围；解读区 sheet 化（金左框 + 渐变底，保留入场动画）；牌库由 3 列改 **4 列**；按钮/标签/筛选 chip 的高亮态统一鎏金 `#E8C979`。
+- **实现方式**：不动任何组件逻辑/hook/引擎/既有动画——在 `pwa-root` 加 `layout-b` 开关 class + 一份 `.layout-b` 作用域的纯 CSS 叠加层（当时是 `src/theme.js` 的独立 `LAYOUT_B` 段，靠后注入覆盖颜色/圆角/列数；**样式收敛后已并入单一 `APP_CSS`，段名不再存在**）。今日页「今日之牌」卡与设置页「牌面」卡各加 `pwa-table`（径向金晕 `radial-gradient(...rgba(232,201,121,.16)...)`）与 `pwa-stage`（金色光环伪元素）造牌桌氛围；解读区 sheet 化（金左框 + 渐变底，保留入场动画）；牌库由 3 列改 **4 列**；按钮/标签/筛选 chip 的高亮态统一鎏金 `#E8C979`。
 - **零回归**：翻牌 3D 仪式、解读错峰入场、防剧透 `aria-hidden`、存档去重全部原样保留；ErrorBoundary 崩溃页的 `pwa-root` 未被误加 class（用带 `style` 行的唯一锚点精确命中）。
 - **构建**：`app.js` 253487 B（+2938），SW 缓存 `xingyu-v2-c0daf2dcf7`，79 张牌面资源齐全；`node --check` 通过。
 - **真机验证**：新 origin（8831 端口避 SW 缓存）逐页走查——今日页抽牌→翻牌→9 条解读 sheet 正常、牌库 78 张 4 列、设置页牌桌预览正常。PIL 采样：深底 `#0B1730` 占 95.3% / `#101F3D` 占 96.8%，均色 (15.9, 28.1, 53.1) 深蓝，金色为半透明光环点缀（纯金 0.02% 符合预期）。
 
 ## APP 规范重做（B 沉浸规范版 · v3）
 
-用户指出上一版「B 沉浸牌桌」只是换皮肤、不符合手机 APP 规范。**UI 设计师**逐行审查五页 + 外壳 + README + Android 配置，确认七类违规：①安全区只处理 bottom、顶部/左右缺失；②触摸目标普遍 <44×44（tab/chip/安装条/复选框/牌位）；③`.pwa-root` 520px 居中像网页盒子、APK 应全宽；④字号大量低于下限（标题 17px / 辅助 12px / 依据 9.5px / tab 11.5px）；⑤`#7A8EAC` 对深底仅 3.4:1 不达 WCAG；⑥滚动层级乱（切 tab 丢滚动、弹层未吃安全区、无 dialog 语义/系统返回关闭）；⑦牌库 4 列在 320px 下每卡约 70px 读不清、凯尔特十字牌位太小。
+用户指出上一版「B 沉浸牌桌」只是换皮肤、不符合手机 APP 规范。**UI 设计师**逐行审查六页 + 外壳 + README + Android 配置，确认七类违规：①安全区只处理 bottom、顶部/左右缺失；②触摸目标普遍 <44×44（tab/chip/安装条/复选框/牌位）；③`.pwa-root` 520px 居中像网页盒子、APK 应全宽；④字号大量低于下限（标题 17px / 辅助 12px / 依据 9.5px / tab 11.5px）；⑤`#7A8EAC` 对深底仅 3.4:1 不达 WCAG；⑥滚动层级乱（切 tab 丢滚动、弹层未吃安全区、无 dialog 语义/系统返回关闭）；⑦牌库 4 列在 320px 下每卡约 70px 读不清、凯尔特十字牌位太小。
 
 按一贯偏好，先出两套**都符合 APP 规范**的预览（A 稳妥规范版 / B 沉浸规范版，10 个手机框 = 5 页 × 2 方案）供挑选，用户选定 **B · 沉浸规范版**。落地以**纯 CSS 规范层 + 外壳语义**为主，不动引擎/存档/牌面/翻牌动画：
 
-- **CSS 规范层**（`src/theme.js` 的 `APP_SPEC`，最后注入覆盖 `LAYOUT_B`）：全宽 + 四边 `env(safe-area-inset-*)`；底部 tab bar 48px 触摸 + 选中鎏金指示条 + 按压态 + `:focus-visible` 焦点环；按钮/筛选/记录行 ≥44px、开关 24px 且整行可点；字号标题 22 / 正文 14 / 辅助 12 / 输入保持 16；辅助色提亮到 `#A9BAD4`（对比度达标）；牌库回 2 列（≥400px 才 3 列）+ 筛选条吸顶；详情改底部 sheet（吃安全区、上圆角、手势条留白）；记录工具条吸底；今日牌光环改 `min(196px,70vw)` 自适应。
+- **CSS 规范层**（当时是 `src/theme.js` 的独立 `APP_SPEC` 段，最后注入覆盖 `LAYOUT_B`；**样式收敛后已并入单一 `APP_CSS`**）：全宽 + 四边 `env(safe-area-inset-*)`；底部 tab bar 48px 触摸 + 选中鎏金指示条 + 按压态 + `:focus-visible` 焦点环；按钮/筛选/记录行 ≥44px、开关 24px 且整行可点；字号标题 22 / 正文 14 / 辅助 12 / 输入保持 16；辅助色提亮到 `#A9BAD4`（对比度达标）；牌库回 2 列（≥400px 才 3 列）+ 筛选条吸顶；详情改底部 sheet（吃安全区、上圆角、手势条留白）；记录工具条吸底；今日牌光环改 `min(196px,70vw)` 自适应。
 - **外壳语义**（`src/app.jsx`）：`scrollMemo` 在切 tab 时保留各页滚动位置（只记不渲染、不动各页 hook）；安装条按钮去掉内联小字号样式，统一走 44px 规范。
 - **弹层语义**（`src/tabs/DeckTab.jsx` / `RecordsTab.jsx`）：详情弹层加 `role="dialog" aria-modal="true" aria-label`；`pushState` + `popstate`/`Esc` 让 Android 系统返回键优先关弹层而非退出 App。
 - **原生配置**：`index.html` 删除 `maximum-scale=1,user-scalable=no`（违反 WCAG 1.4.4）；`styles.xml` 由 `Theme.AppCompat.Light.DarkActionBar` 改 `DayNight.NoActionBar` + `windowLightStatusBar=false` + 状态栏/导航栏 `#0B1730`，与 Web 深底对齐。
@@ -150,12 +155,12 @@ make-icons.py           生成 icons/（Pillow）
 
 ## 已验证
 
-在真实浏览器（非静态预览）逐页走查，五 tab 全部通过：
+在真实浏览器（非静态预览）逐页走查，六 tab 全部通过：
 
 | 项 | 结果 |
 |---|---|
 | 内核一致性 | `core-smoke`：三张牌阵 seed 20261113 牌序 `wands.page / wands.09 / major.01`、`chartHash sha256:6131384f…`、13 条解读、`prompt.tarot@v1`——与黄金向量精确一致，内核零回归 |
-| 五 tab 路由 | `#today` / `#divine` / `#deck` / `#records` / `#settings` 直达正确页面，返回键逐级后退 |
+| 六 tab 路由 | `#today` / `#divine` / `#deck` / `#records` / `#partner` / `#settings` 直达正确页面，返回键逐级后退 |
 | 今日一牌 | 空态 → 抽牌后显示「未翻开」→ 翻牌揭示 AI 牌面（星币侍从）→ 一句话心情「已记下」→ 9 条带序号解读 → 存入记录；连续天数 0→1 |
 | 占卜全流程 | 洗牌 → 三牌位逐张翻牌 3/3 → AI 牌面（宝剑骑士/星币四逆/权杖四逆）→ 13 条带序号解读 → 4 视角切换 → **「已存入记录」置灰**（自动存生效） |
 | 星尘翻牌 + 防剧透 | 开全新 origin（8924 端口避开旧 SW 缓存）实测：0/3 状态无障碍树只有「过去/现在/未来」+「未翻开」，**牌名完全不出现**；翻一张后 `image "宝剑骑士"` + 关键词「果断·冲刺」正常回归；新旧内核自检 `core-smoke` EXIT=0，SW 缓存 `xingyu-v2-a82d1e0672` |
@@ -165,10 +170,10 @@ make-icons.py           生成 icons/（Pillow）
 | 完全离线 | SW 预缓存 79 个牌面资源，停服后重新导航页面完整渲染、点「洗牌」跑出完整结果 |
 | 页面与动画 | 真机新 origin（8822 端口避 SW 缓存）走查：抽今日牌 → 翻牌 A 仪式 3D 平滑翻转 → 9 条解读按 B 鎏金左滑错峰入场（序号 01–09、鎏金依据行完整）；`core-smoke` EXIT=0 内核零回归，动画 CSS 已入 `app.js` |
 | 页面排版布局（B 沉浸牌桌） | 真机新 origin（8831 端口避 SW 缓存）逐页走查：今日页抽牌→翻牌→9 条解读 sheet、牌库 78 张 4 列、设置页牌桌预览全部正常；PIL 采样深底 `#0B1730` 95.3% / `#101F3D` 96.8%，均色深蓝；`node --check` 通过、`layout-b` 层已入 `app.js` |
-| APP 规范重做（B 沉浸规范版） | UI 设计师逐行审查后按七类违规重做；两套规范预览供挑选、用户选 B。真机新 origin（8848 端口）走查主流程 + 弹层 `dialog` 语义 + 关闭正常；CSS 探针量化 `.pwa-root` 全宽 320px / `pwa-tab` 48px / `pwa-title` 22px / `pwa-btn` 44px / `scrollWidth=clientWidth=320` 零横向溢出 / `overflowY:auto`；切 tab 滚动保持、系统返回关弹层已接入；`node --check` 通过、`APP_SPEC` 已入 `app.js`（258988 B） |
+| APP 规范重做（B 沉浸规范版） | UI 设计师逐行审查后按七类违规重做；两套规范预览供挑选、用户选 B。真机新 origin（8848 端口）走查主流程 + 弹层 `dialog` 语义 + 关闭正常；CSS 探针量化 `.pwa-root` 全宽 320px / `pwa-tab` 48px / `pwa-title` 22px / `pwa-btn` 44px / `scrollWidth=clientWidth=320` 零横向溢出 / `overflowY:auto`；切 tab 滚动保持、系统返回关弹层已接入；`node --check` 通过、`APP_SPEC` 已入 `app.js`（258988 B；**注：样式收敛后 `APP_SPEC` 已并入单一 `APP_CSS`**） |
 | 解读文案 v2（B 自然读感） | 三档对比用户选 B：corpus-tarot.js 加中文牌名映射 + GLOSS 自然语气 + 每条 push 补 `title`（item 已 spread extra，零改签名）；prompt-tarot.js 标题用 title 并括注 id。13 条 title 全补齐、正文去技术腔、牌名中文化；core-smoke EXIT=0、`chartHash` 未变（文案不进指纹）、prompt 8189→8283。真机新 origin（8837 端口）抽牌→翻牌，9 条带标题解读全部正常 |
-| 牌阵精修（A 仪式台） | 三方向预览（真实牌面）用户选 A：`theme.js` 新增 `SPREAD_A` 样式层（三张牌阵 `.sp-three` 牌位 118px + ①②③步骤圆点骑鎏金连线、单张 `.sp-single` 140px 居中径向金晕、<360px 流式回退），`DivineTab.jsx` 三张/单张容器换 `.pwa-spread` 结构、十字阵保持 `.pwa-cross` 原阵型；`app.js` 262384 B、SW 缓存 `xingyu-v2-2c18d64e36`、`core-smoke` EXIT=0。真机走查三牌阵：三张牌步骤圆点+连线生效、单张金晕居中、凯尔特十字（挑战横跨等）零回归，无横向溢出。截图 `spread-concept-{a,b,c}.png`（预览）与 `spread-a-{three,single,cross}-applied.png`（落地实拍） |
-| 手机适配打磨（探针驱动） | 新增 `probe-mobile.mjs` 回归探针（playwright headless chromium，320/360/390px × 五 tab，量化 overflowX/smallTouch/smallFont/tooWide）：首轮发现牌库 78×11px 关键词行 + 设置页 switch 38px/checkbox 24px/种子输入 24px 三类问题（今日/占卜/记录零问题、无横向溢出）。`theme.js` 新增 `MOBILE_POLISH` 层（cap 关键词 12px、switch 行 44px+checkbox 26px、`.pwa-input` 44px+16px 字号防 iOS 缩放，specificity 覆盖 `.layout-b` 规则），`app.jsx` 注入链末尾追加。`app.js` 263046 B、SW 缓存 `xingyu-v2-0ba105bc9b`、`core-smoke` EXIT=0、复查探针 **TOTAL-ISSUES 0**（checkbox 豁免：由 ≥44px 父行承担点按区，符合 HIG）。15 张走查截图 `mobile-walk-{320,360,390}-{today,divine,deck,records,settings}.png` 归档 |
+| 牌阵精修（A 仪式台） | 三方向预览（真实牌面）用户选 A：`theme.js` 新增 `SPREAD_A` 样式层（**现并入单一 `APP_CSS`**；三张牌阵 `.sp-three` 牌位 118px + ①②③步骤圆点骑鎏金连线、单张 `.sp-single` 140px 居中径向金晕、<360px 流式回退），`DivineTab.jsx` 三张/单张容器换 `.pwa-spread` 结构、十字阵保持 `.pwa-cross` 原阵型；`app.js` 262384 B、SW 缓存 `xingyu-v2-2c18d64e36`、`core-smoke` EXIT=0。真机走查三牌阵：三张牌步骤圆点+连线生效、单张金晕居中、凯尔特十字（挑战横跨等）零回归，无横向溢出。截图 `spread-concept-{a,b,c}.png`（预览）与 `spread-a-{three,single,cross}-applied.png`（落地实拍） |
+| 手机适配打磨（探针驱动） | 新增 `probe-mobile.mjs` 回归探针（playwright headless chromium，320/360/390px × 六 tab（探针覆盖五个主 tab，partner 另行人工核对），量化 overflowX/smallTouch/smallFont/tooWide）：首轮发现牌库 78×11px 关键词行 + 设置页 switch 38px/checkbox 24px/种子输入 24px 三类问题（今日/占卜/记录零问题、无横向溢出）。`theme.js` 新增 `MOBILE_POLISH` 层（**现并入单一 `APP_CSS`，且选择器已加 `.layout-b` 前缀**；cap 关键词 12px、switch 行 44px+checkbox 26px、`.pwa-input` 44px+16px 字号防 iOS 缩放，specificity 覆盖 `.layout-b` 规则），`app.jsx` 注入链末尾追加。`app.js` 263046 B、SW 缓存 `xingyu-v2-0ba105bc9b`、`core-smoke` EXIT=0、复查探针 **TOTAL-ISSUES 0**（checkbox 豁免：由 ≥44px 父行承担点按区，符合 HIG）。15 张走查截图 `mobile-walk-{320,360,390}-{today,divine,deck,records,settings}.png` 归档 |
 
 截图归档于 `D:\workspace\divination-design\`：`app-refactor-today.png` / `app-refactor-deck.png` / `app-refactor-settings.png` / `polish-concepts.png`（动画三方向对比）/ `polish-reading-anim.png`（动画落地实拍）/ `layout-concepts-overview.png`（排版三方向对比）/ `layout-b-today.png` / `layout-b-deck.png` / `layout-b-settings.png`（B 沉浸牌桌三页实拍）/ `app-specs-compare.png`（两套 APP 规范预览对比）/ `app-spec-applied-today.png`（APP 规范落地实拍）/ `tarot-copy-compare.png`（三档文案对比）/ `tarot-reading-v2.png`（文案 v2 落地实拍）/ `mobile-walk-{320,360,390}-{today,divine,deck,records,settings}.png`（手机适配打磨 15 张走查）。
 
@@ -176,7 +181,7 @@ make-icons.py           生成 icons/（Pillow）
 
 - 界面不显示提示词导出与计算溯源（`prompt-tarot.js` 内核能力保留，未删）。
 - 牌面：78 张 + 牌背共 79 张 AI 生成 WebP（星夜鎏金统一风格、已去水印），小阿卡那 56 张叠加了花色专属徽记（v2）、其中 16 张宫廷牌另叠加底部等级带（v3），随 APP 分发；单张加载失败回退程序化 SVG。生成时的敏感词规避、逐张冷却策略与四花色精修见 `prepare_cards.py` 与工作记录。
-- 卡组换肤能力已从界面移除（`deck-themes.js` 源码保留但不再注入），牌面只有一套 AI 插画，不可切换皮肤。
+- 牌面只有一套 AI 插画，不可切换皮肤：卡组皮肤（`deck-themes.js`）、旧记录视图（`ui-archive.js`）、`art-config.js` 均无引用方，已整文件删除。SVG 兜底牌面里的 `--gf-*` 变量只剩缺省回退值，不再有作用域覆盖。
 - 存档只在本机浏览器（localStorage），换设备 / 清浏览器数据会丢——记录页支持导出 JSON 备份。
 - 今日一牌按本机日期判定，跨时区旅行或改系统时间会重新可抽。
 - 改代码后重新构建，**Service Worker 会继续提供旧缓存的 `app.js`**（截图字节数与哈希完全不变就是征兆）。排障办法：换一个端口起服务器（新 origin 就没有旧 SW），或先在浏览器里注销旧 SW。
@@ -222,7 +227,7 @@ npm run cap:sync     # 重建 app.js + 同步 www + cap sync android
 
 | 路径 | 作用 |
 | --- | --- |
-| `src/` | Web 内核：React 五 tab + 确定性塔罗引擎 + 规则库解读 |
+| `src/` | Web 内核：React 六 tab + 确定性塔罗引擎 + 规则库解读 |
 | `cards/*.webp` | 79 张 AI 牌面（22 大阿卡那 + 56 小阿卡那 + 牌背），打包用压缩版 |
 | `sync-www.mjs` | 把运行必需文件同步到 `www/`（排除原始大图快照） |
 | `capacitor.config.json` | Capacitor 配置：appId `com.xingyu.staroracle`，webDir `www` |
@@ -244,11 +249,11 @@ npm run cap:sync     # 重建 app.js + 同步 www + cap sync android
 
 按竞品分析（见 `D:\workspace\divination-design\竞品分析.md`）用户拍板的四方向落地：战略 A/B/C 全选 + 视觉 A 星夜鎏金仪式高定。全部本地实现，不联网、不外发、不引入医疗/预测承诺。
 
-- **第 6 个 tab「对照」**：`theme.js TABS` 加 `{id:'partner',ic:'◇',label:'对照'}`，导航栅格 `.pwa-nav` 由 `repeat(5,1fr)` 改 `repeat(6,1fr)`（基础 + `.layout-b` 两处）；`app.jsx` 接入 `PartnerTab`。320/390px 走查六个 tab 全在、零横向溢出。
+- **第 6 个 tab「对照」**：`theme.js TABS` 加 `{id:'partner',ic:'◇',label:'对照'}`，导航栅格 `.pwa-nav` 由 `repeat(5,1fr)` 改 `repeat(6,1fr)`（当时基础 + `.layout-b` 两处，**样式收敛后只剩一处**）；`app.jsx` 接入 `PartnerTab`。320/390px 走查六个 tab 全在、零横向溢出。
 - **战略 A 可信卡**：设置页 3 张 `.pwa-trust-card`——「关网也能用」「数据只在本机」「同日同牌」（chartHash 可核对），均为代码中可验证事实。
 - **战略 B 轻反思闭环**：`archive.js` 白名单加 `microAction/moodRating(0–5)/feedback(useful|useless)`；`TodayTab` 抽牌翻牌后出现「轻反思 · 今天的一个小动作」卡（微行动输入 + 1–5 自评 + 有用反馈 + 可折叠 1 分钟稳定提示，按钮 ≥44px、aria 标注、无动画尊重 reduced-motion）；`RecordsTab` 加「近 7 日回看」卡（每天一行牌名/心情/微行动，空日标「未抽牌」）。两处均「只存本机」。
-- **战略 C 克制双人对照**：新 `src/partner.js`（键 `xingyu.partner.v1`、30 条上限、白名单归一化、订阅/导出/降级）+ `src/tabs/PartnerTab.jsx`（opt-in 门控 → 双方称呼/牌/心情 1–5/想聊的事 → `buildPrompts` 生成开放问题与边界练习，每条带 ruleId；保存/载入/删除/导出）。口径：不判断对错、不给合盘结论、不预测关系走向；每屏显示「双方输入只存这台设备，不上传」+ 免责。`selftest-partner.mjs` **51/0**。
-- **视觉 A 星夜鎏金高定**：`theme.js` 新导出 `CEREMONY_SHARE_CSS`（追加在 `MOBILE_POLISH` 之后，不覆盖移动端打磨）；`app.jsx` 加 `ShareCard`（role=dialog、Esc/遮罩/按钮三路关闭、复制文案含免责、固定免责角标 `.share-badge`）+ 全局悬浮 `.share-fab`（取最新 tarot 存档，无则占位）+ 可复用 `CeremonySteps({steps})`（暴露 `window.__xingyuCeremonySteps`，DivineTab 未改）。仅用既有鎏金 #E8C979/#F5E1A8，无新色值。
+- **战略 C 克制双人对照**：新 `src/partner.js`（键 `xingyu.pwa.partner.v1`、10 条上限、白名单归一化、订阅/导出/降级）+ `src/tabs/PartnerTab.jsx`（opt-in 门控 → 双方称呼/牌/心情 1–5/想聊的事 → `buildPrompts` 生成开放问题与边界练习，每条带 ruleId；保存/载入/删除/导出）。口径：不判断对错、不给合盘结论、不预测关系走向；每屏显示「双方输入只存这台设备，不上传」+ 免责。`selftest-partner.mjs` **51/0**。
+- **视觉 A 星夜鎏金高定**：`theme.js` 新导出 `CEREMONY_SHARE_CSS`（**现并入单一 `APP_CSS`**）；`app.jsx` 加 `ShareCard`（role=dialog、Esc/遮罩/按钮三路关闭、复制文案含免责、固定免责角标 `.share-badge`）+ 全局悬浮 `.share-fab`（取最新 tarot 存档，无则占位）+ 可复用 `CeremonySteps({steps})`（**已于第二批死代码清理时删除，步骤条改由各 tab 内联 `ritualSteps`/`ceremonyLabels` 渲染**）。仅用既有鎏金 #E8C979/#F5E1A8，无新色值。
 - **构建/部署**：修复视觉 agent 误从 `corpus-tarot.js` 顶层 import `cardName`（实际只在 `_internal`）→ 改 `corpusInternal.cardName`。`node build.mjs` BUILD-OK，`app.js` 293552 B；`node sync-www.mjs` 把 www/ 同步到 293552 B；`npx cap sync android` 把 `android/.../public/app.js` 同步到 293552 B（三处一致）。
 - **验证**：selftest-partner 51/0、core-smoke EXIT=0；真实浏览器走查 `_verify_landing.mjs`（用后删）320/390 两档 **30/0**——六 tab、无横向溢出（0px）、可信卡 3 张、反思卡（抽牌翻牌后）、7 日回看、对照 opt-in + 双栏、分享卡 FAB 打开 + 免责角标、零运行时错误。截图归档 `D:\workspace\divination-design\landing-{settings,today,partner,share}-390.png`。
 - **纪律**：不写 `:root/body` 污染宿主；新 hook 全部追加在既有 hook 之后不重排；不动引擎/corpus 计算逻辑；`h` 采用带默认值的解构以兼容直接调用。
